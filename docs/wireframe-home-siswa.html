@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wireframe Home Siswa - LaporBullying</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-100 text-neutral-800 min-h-screen font-sans">
+
+  <!-- Navbar -->
+  <header class="bg-neutral-200 border-b border-neutral-300">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-neutral-400"></div>
+        <span class="font-bold text-lg tracking-tight">LaporBullying</span>
+      </div>
+      <nav class="hidden sm:flex items-center gap-7 text-sm font-medium">
+        <a href="#" class="font-semibold underline underline-offset-4">Home</a>
+        <a href="wireframe-laporan.html" class="text-neutral-600 hover:underline">Laporan</a>
+        <a href="wireframe-riwayat-siswa.html" class="text-neutral-600 hover:underline">Riwayat</a>
+      </nav>
+      <a href="wireframe-profil.html" class="flex items-center gap-3 text-sm font-medium hover:underline">
+        <span>Febri Pratama</span>
+        <div class="w-8 h-8 rounded-full bg-neutral-400"></div>
+      </a>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-6xl mx-auto px-6 py-8 space-y-6">
+
+    <!-- Baris Atas: 2 Kartu Sejajar -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Kartu Kiri: Screening / Aksi Utama -->
+      <div class="bg-white border-2 border-neutral-300 rounded-lg p-6 flex flex-col justify-between min-h-[200px]">
+        <div>
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-neutral-200 px-2.5 py-1 rounded mb-3">
+            Aksi Cepat
+          </span>
+          <h2 class="text-xl font-bold mb-2">Halo, Febri!</h2>
+          <p class="text-sm text-neutral-600">
+            Apakah kamu mengalami atau melihat tindakan perundungan? Identitasmu dijaga aman oleh pihak Guru BK.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 mt-6">
+          <button class="px-4 py-2.5 bg-neutral-800 text-white text-sm font-semibold rounded">
+            + Ya, Laporkan Sekarang
+          </button>
+          <button class="px-4 py-2.5 bg-neutral-200 text-neutral-800 text-sm font-medium rounded border border-neutral-300">
+            Pelajari Cara Kerja
+          </button>
+        </div>
+      </div>
+
+      <!-- Kartu Kanan: Bantuan Darurat (SOS) -->
+      <div class="bg-white border-2 border-neutral-300 rounded-lg p-6 flex flex-col justify-between min-h-[200px]">
+        <div>
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-neutral-200 px-2.5 py-1 rounded mb-3">
+            Darurat / SOS
+          </span>
+          <h2 class="text-xl font-bold mb-2">Butuh Bantuan Segera?</h2>
+          <p class="text-sm text-neutral-600">
+            Jika situasi mendesak, langsung hubungi Guru BK Piket hari ini melalui WhatsApp atau panggilan.
+          </p>
+        </div>
+        <div class="flex items-center justify-between mt-6 pt-4 border-t border-neutral-200">
+          <div class="text-xs text-neutral-600">
+            <p class="font-semibold text-neutral-800">BK Piket: Ibu Ratna Dewi</p>
+            <p>Aktif: 07.00 - 15.00 WIB</p>
+          </div>
+          <button class="px-4 py-2.5 bg-neutral-700 text-white text-sm font-semibold rounded">
+            Hubungi SOS
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Baris Bawah: 1 Kartu Panjang (Riwayat Laporan Terakhir) -->
+    <section class="bg-white border-2 border-neutral-300 rounded-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold">Riwayat Laporan Terakhir</h2>
+        <a href="#" class="text-sm font-medium underline">Lihat Semua →</a>
+      </div>
+
+      <!-- Daftar Baris Laporan (Wireframe Placeholder) -->
+      <div class="divide-y divide-neutral-200 border border-neutral-200 rounded">
+        <div class="p-4 flex items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="font-semibold text-sm">#LPR-001 • Kantin Sekolah (Verbal, Pemalakan)</div>
+            <div class="text-xs text-neutral-500">Dikirim: 28 Nov 2026 • Peran: Korban</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-semibold px-2.5 py-1 bg-neutral-200 rounded">Diproses</span>
+            <button class="text-xs font-medium px-3 py-1.5 border border-neutral-300 rounded">Detail</button>
+          </div>
+        </div>
+
+        <div class="p-4 flex items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="font-semibold text-sm">#LPR-002 • Koridor Lantai 2 (Sosial)</div>
+            <div class="text-xs text-neutral-500">Dikirim: 20 Nov 2026 • Peran: Saksi</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-semibold px-2.5 py-1 bg-neutral-200 rounded">Selesai</span>
+            <button class="text-xs font-medium px-3 py-1.5 border border-neutral-300 rounded">Detail</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>

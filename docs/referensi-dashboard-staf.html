@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratinjau 3 Referensi Dashboard Staf - LaporBullying</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: Object.fromEntries(['bg','surface','line','text','muted','primary','on','soft','ok','warn','bad'].map(k => [k, 'var(--c-' + k + ')'])),
+      fontFamily: { head: ['Plus Jakarta Sans', 'sans-serif'], body: ['Inter', 'sans-serif'] }
+    }
+  }
+};
+</script>
+</head>
+<body class="bg-bg text-text font-body min-h-screen">
+
+<!-- Kontrol Pratinjau Sticky -->
+<div class="sticky top-0 z-30 bg-surface border-b border-line shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 py-3 space-y-2">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span class="text-xs font-semibold text-muted w-20">Referensi</span>
+      <div id="ctl-layout" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span class="text-xs font-semibold text-muted w-20">Role Staf</span>
+      <div id="ctl-role" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span class="text-xs font-semibold text-muted w-20">Layar & Tema</span>
+      <div id="ctl-view" class="flex flex-wrap gap-2"></div>
+      <div id="ctl-mode" class="flex flex-wrap gap-2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Konten Utama -->
+<div class="max-w-6xl mx-auto px-4 py-6 space-y-5">
+
+  <!-- Rekomendasi AI -->
+  <section id="rec-box" class="bg-surface border border-line rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="space-y-1">
+      <div class="flex items-center gap-2">
+        <span id="rec-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-soft text-primary">Direkomendasikan</span>
+        <h2 id="rec-title" class="font-head font-bold text-sm sm:text-base"></h2>
+      </div>
+      <p id="rec-desc" class="text-xs sm:text-sm text-muted"></p>
+    </div>
+  </section>
+
+  <!-- Frame Simulasi Desktop / Mobile -->
+  <div id="preview-shell" class="mx-auto transition-all duration-300 w-full">
+    <div class="bg-surface border-2 border-line rounded-2xl overflow-hidden shadow-sm">
+
+      <!-- ========================================================= -->
+      <!-- REFERENSI A: SIDEBAR KIRI + TABEL RESPONSIF (CLASSIC PRO) -->
+      <!-- ========================================================= -->
+      <div id="layout-A" class="layout-view flex min-h-[540px] relative">
+        <!-- Sidebar Desktop & Drawer Mobile -->
+        <aside id="a-sidebar" class="hidden w-60 bg-bg border-r border-line p-4 flex-col justify-between shrink-0">
+          <div class="space-y-5">
+            <div class="flex items-center gap-2.5 px-2">
+              <div class="w-8 h-8 rounded-lg bg-primary text-on flex items-center justify-center"><i class="fa-solid fa-shield-heart text-sm"></i></div>
+              <div>
+                <div class="font-head font-bold text-sm">LaporBullying</div>
+                <div class="text-[11px] text-muted role-label">Panel Guru BK</div>
+              </div>
+            </div>
+            <nav id="a-nav" class="space-y-1 text-xs font-medium"></nav>
+          </div>
+          <div class="pt-4 border-t border-line text-xs text-muted px-2">
+            <p class="font-semibold text-text role-user">Ibu Ratna Dewi</p>
+            <p class="role-sub">NIP19850101</p>
+          </div>
+        </aside>
+
+        <!-- Konten Kanan A -->
+        <div class="flex-1 flex flex-col min-w-0">
+          <!-- Top Bar -->
+          <header class="h-14 border-b border-line px-4 flex items-center justify-between gap-3 bg-surface">
+            <div class="flex items-center gap-3">
+              <button id="a-menu-btn" class="w-9 h-9 rounded-lg border border-line flex items-center justify-center text-sm" aria-label="Menu">
+                <i class="fa-solid fa-bars"></i>
+              </button>
+              <h3 class="font-head font-bold text-sm sm:text-base truncate role-page-title">Dashboard Guru BK</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="hidden sm:inline text-xs px-2.5 py-1 rounded-md bg-soft text-primary font-semibold role-pill">Piket SOS: Aktif</span>
+              <div class="w-8 h-8 rounded-full bg-primary text-on flex items-center justify-center text-xs font-bold">RD</div>
+            </div>
+          </header>
+
+          <!-- Mobile Drawer Overlay untuk Simulasi Mobile -->
+          <div id="a-drawer" class="hidden absolute inset-0 z-20 bg-black/40">
+            <div class="w-60 h-full bg-surface border-r border-line p-4 flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="font-head font-bold text-sm">Menu Navigasi</span>
+                  <button id="a-drawer-close" class="w-8 h-8 rounded-lg border border-line text-xs"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <nav id="a-nav-mobile" class="space-y-1 text-xs font-medium"></nav>
+              </div>
+              <div class="text-xs text-muted border-t border-line pt-3 role-user">Ibu Ratna Dewi</div>
+            </div>
+          </div>
+
+          <!-- Body A -->
+          <div class="p-4 sm:p-5 space-y-5 bg-bg/50 flex-1">
+            <div id="a-stats" class="grid gap-3"></div>
+            <div class="bg-surface border border-line rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-head font-bold text-sm role-table-title">Daftar Laporan Masuk</h4>
+                <div class="flex gap-2">
+                  <input type="text" placeholder="Cari siswa / lokasi..." class="border border-line bg-bg rounded-lg px-3 py-1.5 text-xs w-40 sm:w-52">
+                  <button class="px-3 py-1.5 bg-primary text-on text-xs font-semibold rounded-lg role-cta">+ Aksi</button>
+                </div>
+              </div>
+              <div id="a-rows" class="divide-y divide-line border border-line rounded-lg"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- REFERENSI B: DUAL-PANE SPLIT VIEW (INBOX + DETAIL PANEL)  -->
+      <!-- ========================================================= -->
+      <div id="layout-B" class="layout-view hidden min-h-[540px] flex flex-col">
+        <header class="h-14 border-b border-line px-4 flex items-center justify-between bg-surface">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-primary text-on flex items-center justify-center"><i class="fa-solid fa-inbox text-sm"></i></div>
+            <span class="font-head font-bold text-sm">LaporBullying</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-soft text-primary font-semibold role-label">Guru BK</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-medium">
+            <span class="role-user">Ibu Ratna Dewi</span>
+          </div>
+        </header>
+
+        <div id="b-grid" class="flex-1 grid divide-y md:divide-y-0 md:divide-x divide-line">
+          <!-- Panel Kiri: Daftar Tiket -->
+          <div class="p-4 space-y-3 bg-bg/40">
+            <div class="flex items-center justify-between">
+              <h4 class="font-head font-bold text-sm role-table-title">Kotak Masuk</h4>
+              <span class="text-xs text-muted">4 Data</span>
+            </div>
+            <div id="b-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Panel Kanan: Detail Cepat -->
+          <div class="p-5 space-y-4 bg-surface">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+              <div>
+                <span class="text-xs text-muted font-semibold">#LPR-003 • Kantin Sekolah</span>
+                <h3 class="font-head font-bold text-base">Verbal & Pemalakan (X RPL 1)</h3>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md" style="background:color-mix(in srgb,var(--c-warn) 15%,transparent);color:var(--c-warn)">Diproses</span>
+            </div>
+            <div class="text-xs space-y-2">
+              <p class="text-muted"><strong>Korban:</strong> Andi Pratama (X RPL 1) • <strong>Terlapor:</strong> Dimas Saputra (XI RPL 1)</p>
+              <p class="p-3 bg-bg border border-line rounded-lg text-text">"Uang jajan saya diminta paksa saat jam istirahat oleh kakak kelas."</p>
+            </div>
+            <div class="space-y-2 pt-2">
+              <label class="text-xs font-semibold block">Tanggapan / Catatan Penanganan</label>
+              <textarea rows="2" class="w-full border border-line bg-bg rounded-lg p-2.5 text-xs" placeholder="Tulis catatan untuk siswa atau wali kelas..."></textarea>
+              <div class="flex flex-wrap gap-2">
+                <button class="px-3 py-2 bg-primary text-on text-xs font-semibold rounded-lg">Simpan Tanggapan</button>
+                <button class="px-3 py-2 bg-soft text-primary text-xs font-semibold rounded-lg">Catat Tindak Lanjut</button>
+                <button class="px-3 py-2 border border-line text-xs font-semibold rounded-lg">Ekspor BAP PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- REFERENSI C: TOP-NAV + KARTU / KANBAN STATUS              -->
+      <!-- ========================================================= -->
+      <div id="layout-C" class="layout-view hidden min-h-[540px] flex flex-col">
+        <header class="h-14 border-b border-line px-4 flex items-center justify-between bg-surface">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-primary text-on flex items-center justify-center"><i class="fa-solid fa-shield-heart text-sm"></i></div>
+            <span class="font-head font-bold text-sm">LaporBullying</span>
+          </div>
+          <nav id="c-nav" class="hidden sm:flex items-center gap-5 text-xs font-medium"></nav>
+          <span class="text-xs font-semibold role-user">Ibu Ratna Dewi</span>
+        </header>
+
+        <div class="p-4 sm:p-5 space-y-4 bg-bg/50 flex-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-head font-bold text-base role-page-title">Papan Penanganan Kasus</h3>
+              <p class="text-xs text-muted">Pantau alur status kasus dari masuk hingga selesai.</p>
+            </div>
+            <button class="px-3 py-2 bg-primary text-on text-xs font-semibold rounded-lg role-cta">+ Aksi Cepat</button>
+          </div>
+          <div id="c-board" class="grid gap-3"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+$(function () {
+  // Palet Teduh (Teal) selaras dengan palet-font-laporbullying.html
+  const PAL = {
+    light: { bg: '#f3f8f7', surface: '#ffffff', line: '#d3e2de', text: '#12302c', muted: '#56706c', primary: '#0f766e', on: '#ffffff', soft: '#dcf0ec', ok: '#15803d', warn: '#b45309', bad: '#b91c1c' },
+    dark:  { bg: '#0b1615', surface: '#12221f', line: '#25413c', text: '#e6f3f0', muted: '#92b2ab', primary: '#2dd4bf', on: '#042f2a', soft: '#17342f', ok: '#4ade80', warn: '#fbbf24', bad: '#f87171' }
+  };
+
+  const LAYOUTS = {
+    A: {
+      btn: 'A. Sidebar + Tabel Responsif',
+      badge: 'Paling Direkomendasikan',
+      title: 'Referensi A: Sidebar Kiri + Tabel/Kartu Responsif',
+      desc: 'Paling cocok untuk Guru BK, Wali Kelas, Kepsek, dan Admin karena menu mudah diakses, tabel data rapi di Desktop, dan otomatis berubah menjadi daftar kartu + menu drawer di Mobile.'
+    },
+    B: {
+      btn: 'B. Split View (Inbox + Detail)',
+      badge: 'Cocok untuk Guru BK',
+      title: 'Referensi B: Dual-Pane Split View (Mirip Email / Helpdesk)',
+      desc: 'Sangat cepat untuk Guru BK membaca laporan dan menulis tanggapan tanpa berpindah halaman, namun kurang cocok untuk Admin yang butuh tabel CRUD lebar.'
+    },
+    C: {
+      btn: 'C. Top-Nav + Papan Kanban',
+      badge: 'Ringan & Visual',
+      title: 'Referensi C: Top-Nav + Papan Status (Kanban)',
+      desc: 'Seragam dengan navbar Siswa dan enak untuk melihat pergerakan status kasus, tetapi mulai terasa penuh jika data laporan sudah puluhan.'
+    }
+  };
+
+  const ROLES = {
+    bk: {
+      label: 'Panel Guru BK',
+      user: 'Ibu Ratna Dewi, S.Pd.',
+      sub: 'Guru BK • Piket Aktif',
+      pageTitle: 'Dashboard Guru BK',
+      pill: 'Piket SOS: Aktif',
+      tableTitle: 'Semua Laporan Masuk',
+      cta: 'Ekspor BAP PDF',
+      menu: ['Dashboard', 'Semua Laporan', 'Kasus Reopen', 'Piket SOS'],
+      stats: [['Laporan Baru', '4', 'warn'], ['Sedang Diproses', '6', 'primary'], ['Kasus Reopen', '1', 'bad'], ['Selesai Bulan Ini', '18', 'ok']],
+      rows: [
+        ['#LPR-004', 'Lapangan Basket (Fisik)', 'Andi Pratama • X RPL 1', 'Diterima', 'warn'],
+        ['#LPR-003', 'Kantin Sekolah (Pemalakan)', 'Febri Pratama • X RPL 1', 'Diproses', 'primary'],
+        ['#LPR-002', 'Grup WA (Siber)', 'Eka Putri • XI RPL 1', 'Reopen', 'bad'],
+        ['#LPR-001', 'Koridor Lt. 2 (Sosial)', 'Budi Setiawan • X RPL 1', 'Selesai', 'ok']
+      ]
+    },
+    wali: {
+      label: 'Panel Wali Kelas',
+      user: 'Bapak Agus Santoso, S.Kom.',
+      sub: 'Wali Kelas X RPL 1',
+      pageTitle: 'Dashboard Wali Kelas (X RPL 1)',
+      pill: 'Kelas: X RPL 1',
+      tableTitle: 'Laporan Siswa Kelas X RPL 1',
+      cta: 'Tambah Observasi',
+      menu: ['Dashboard', 'Laporan Kelas Saya', 'Daftar Siswa'],
+      stats: [['Laporan Kelas Ini', '3', 'primary'], ['Perlu Catatan Wali', '1', 'warn'], ['Sudah Selesai', '5', 'ok']],
+      rows: [
+        ['#LPR-004', 'Lapangan Basket (Fisik)', 'Andi Pratama • Korban', 'Perlu Catatan', 'warn'],
+        ['#LPR-003', 'Kantin Sekolah (Pemalakan)', 'Febri Pratama • Korban', 'Diproses BK', 'primary'],
+        ['#LPR-001', 'Koridor Lt. 2 (Sosial)', 'Budi Setiawan • Korban', 'Selesai', 'ok']
+      ]
+    },
+    kepsek: {
+      label: 'Panel Kepala Sekolah',
+      user: 'Drs. H. Bambang Sutrisno',
+      sub: 'Kepala Sekolah',
+      pageTitle: 'Rekap & Statistik Sekolah',
+      pill: 'Semester Ganjil 2026',
+      tableTitle: 'Ringkasan Kasus per Kategori',
+      cta: 'Ekspor Rekap PDF/Excel',
+      menu: ['Dashboard Statistik', 'Rekap & Ekspor'],
+      stats: [['Total Laporan', '29', 'primary'], ['Tingkat Selesai', '86%', 'ok'], ['Kasus Aktif', '4', 'warn']],
+      rows: [
+        ['Verbal', '12 Laporan (41%)', 'Mayoritas di X RPL 1 & XI RPL 1', 'Stabil', 'primary'],
+        ['Siber (Cyberbullying)', '8 Laporan (28%)', 'Grup kelas & media sosial', 'Naik', 'warn'],
+        ['Fisik & Pemalakan', '9 Laporan (31%)', 'Semua sudah ditangani BK', 'Aman', 'ok']
+      ]
+    },
+    admin: {
+      label: 'Panel Admin',
+      user: 'Administrator',
+      sub: 'ADM001 • Pengelola Sistem',
+      pageTitle: 'Manajemen Master Data',
+      pill: 'SQLite Terhubung',
+      tableTitle: 'Data Pengguna (Users)',
+      cta: '+ Tambah Pengguna',
+      menu: ['Dashboard', 'Data Pengguna', 'Data Kelas & Wali', 'Kategori Bullying'],
+      stats: [['Total Pengguna', '420', 'primary'], ['Jumlah Kelas', '12', 'ok'], ['Kategori Aktif', '6', 'primary']],
+      rows: [
+        ['Febri Pratama', 'febri@siswa.sch.id • X RPL 1', 'Role: Siswa', 'Aktif', 'ok'],
+        ['Ibu Ratna Dewi', 'bk1@safevoice.sch.id', 'Role: Guru BK', 'Aktif', 'primary'],
+        ['Bapak Agus Santoso', 'wali1@safevoice.sch.id', 'Role: Wali (X RPL 1)', 'Aktif', 'primary']
+      ]
+    }
+  };
+
+  let cur = { layout: 'A', role: 'bk', view: 'desktop', mode: 'light' };
+
+  function pillStyle(tone) {
+    return `background:color-mix(in srgb,var(--c-${tone}) 15%,transparent);color:var(--c-${tone})`;
+  }
+
+  function applyTheme() {
+    const vars = PAL[cur.mode];
+    const root = document.documentElement.style;
+    Object.entries(vars).forEach(([k, v]) => root.setProperty('--c-' + k, v));
+    $('html').toggleClass('dark', cur.mode === 'dark');
+  }
+
+  function renderContent() {
+    const l = LAYOUTS[cur.layout];
+    const r = ROLES[cur.role];
+    const isMob = cur.view === 'mobile';
+
+    // Rekomendasi Box
+    $('#rec-badge').text(l.badge);
+    $('#rec-title').text(l.title);
+    $('#rec-desc').text(l.desc);
+
+    // Simulasi Lebar Desktop vs Mobile
+    $('#preview-shell').toggleClass('max-w-[390px]', isMob).toggleClass('w-full', !isMob);
+
+    // Toggle Layout A / B / C
+    $('.layout-view').addClass('hidden');
+    $('#layout-' + cur.layout).removeClass('hidden');
+
+    // Isi Teks Dinamis Role
+    $('.role-label').text(r.label);
+    $('.role-user').text(r.user);
+    $('.role-sub').text(r.sub);
+    $('.role-page-title').text(r.pageTitle);
+    $('.role-pill').text(r.pill);
+    $('.role-table-title').text(r.tableTitle);
+    $('.role-cta').text(r.cta);
+
+    // Layout A Responsive Behavior
+    $('#a-sidebar').toggleClass('hidden', isMob).toggleClass('flex', !isMob);
+    $('#a-menu-btn').toggleClass('hidden', !isMob);
+    $('#a-drawer').addClass('hidden');
+
+    const navHtml = r.menu.map((m, i) =>
+      `<a href="#" class="block px-3 py-2 rounded-lg ${i === 0 ? 'bg-soft text-primary font-semibold' : 'text-muted hover:bg-soft/50'}">${m}</a>`
+    ).join('');
+    $('#a-nav, #a-nav-mobile').html(navHtml);
+
+    $('#a-stats').attr('class', isMob ? 'grid grid-cols-2 gap-2.5' : `grid grid-cols-2 lg:grid-cols-${r.stats.length} gap-3`)
+      .html(r.stats.map(([lbl, val, tone]) =>
+        `<div class="bg-surface border border-line rounded-xl p-3">
+          <div class="text-[11px] text-muted">${lbl}</div>
+          <div class="font-head font-extrabold text-xl mt-0.5" style="color:var(--c-${tone})">${val}</div>
+        </div>`
+      ).join(''));
+
+    $('#a-rows').html(r.rows.map(([id, title, sub, st, tone]) =>
+      `<div class="p-3 flex ${isMob ? 'flex-col items-start' : 'items-center justify-between'} gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-bold">${id} — ${title}</div>
+          <div class="text-[11px] text-muted">${sub}</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded" style="${pillStyle(tone)}">${st}</span>
+          <button class="text-[11px] font-semibold px-2.5 py-1 border border-line rounded-lg">Detail</button>
+        </div>
+      </div>`
+    ).join(''));
+
+    // Layout B Responsive
+    $('#b-grid').attr('class', isMob ? 'flex-1 grid grid-cols-1 divide-y divide-line' : 'flex-1 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-line');
+    $('#b-list').html(r.rows.map(([id, title, sub, st, tone], idx) =>
+      `<div class="p-3 rounded-lg border ${idx === 1 ? 'border-primary bg-soft/40' : 'border-line bg-surface'} space-y-1 cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">${id}</span>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded" style="${pillStyle(tone)}">${st}</span>
+        </div>
+        <div class="text-xs font-semibold">${title}</div>
+        <div class="text-[11px] text-muted">${sub}</div>
+      </div>`
+    ).join(''));
+
+    // Layout C Responsive
+    $('#c-nav').html(r.menu.map((m, i) =>
+      `<a href="#" class="${i === 0 ? 'text-primary font-semibold underline underline-offset-4' : 'text-muted'}">${m}</a>`
+    ).join('')).toggleClass('hidden', isMob).toggleClass('sm:flex', !isMob);
+
+    $('#c-board').attr('class', isMob ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 md:grid-cols-3 gap-3')
+      .html(['Diterima / Baru', 'Sedang Diproses', 'Selesai'].map((col, ci) =>
+        `<div class="bg-surface border border-line rounded-xl p-3 space-y-2.5">
+          <div class="text-xs font-bold text-muted uppercase tracking-wider">${col}</div>
+          <div class="p-3 bg-bg border border-line rounded-lg space-y-1">
+            <div class="text-xs font-bold">${r.rows[ci]?.[0] || '#LPR-005'}</div>
+            <div class="text-xs">${r.rows[ci]?.[1] || 'Contoh Kasus'}</div>
+            <div class="text-[11px] text-muted">${r.rows[ci]?.[2] || 'Siswa'}</div>
+          </div>
+        </div>`
+      ).join(''));
+  }
+
+  function makeButtons(container, items, key) {
+    $(container).empty();
+    items.forEach(([val, text]) => {
+      const active = cur[key] === val;
+      $('<button>').text(text)
+        .addClass(`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${active ? 'bg-primary text-on border-primary' : 'bg-bg text-text border-line hover:border-primary'}`)
+        .on('click', () => {
+          cur[key] = val;
+          if (key === 'mode') applyTheme();
+          refreshControls();
+          renderContent();
+        }).appendTo(container);
+    });
+  }
+
+  function refreshControls() {
+    makeButtons('#ctl-layout', Object.entries(LAYOUTS).map(([k, v]) => [k, v.btn]), 'layout');
+    makeButtons('#ctl-role', [['bk', 'Guru BK'], ['wali', 'Wali Kelas'], ['kepsek', 'Kepala Sekolah'], ['admin', 'Admin']], 'role');
+    makeButtons('#ctl-view', [['desktop', 'Desktop (Penuh)'], ['mobile', 'Mobile (390px)']], 'view');
+    makeButtons('#ctl-mode', [['light', 'Terang'], ['dark', 'Gelap']], 'mode');
+  }
+
+  $('#a-menu-btn').on('click', () => $('#a-drawer').removeClass('hidden'));
+  $('#a-drawer-close').on('click', () => $('#a-drawer').addClass('hidden'));
+
+  applyTheme();
+  refreshControls();
+  renderContent();
+});
+</script>
+</body>
+</html>

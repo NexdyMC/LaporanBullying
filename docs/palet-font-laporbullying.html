@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratinjau Palet dan Font - LaporBullying</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<!-- Catatan: Google Fonts adalah satu-satunya tautan di luar Tailwind/jQuery/Font Awesome, hanya untuk pratinjau font -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap">
+<script>
+// Nama warna berbasis fungsi (bukan nama warna mentah). Nilainya diisi dari PALET di bawah.
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: Object.fromEntries(['bg','surface','line','text','muted','primary','on','soft','ok','warn','bad'].map(k => [k, 'var(--c-' + k + ')'])),
+    fontFamily: { head: ['var(--f-head)', 'sans-serif'], body: ['var(--f-body)', 'sans-serif'] },
+    keyframes: { wave: { '0%,100%': { transform: 'translateX(-3%)' }, '50%': { transform: 'translateX(3%)' } } },
+    animation: { wave: 'wave 14s ease-in-out infinite' }
+  } }
+};
+</script>
+</head>
+<body class="bg-bg bg-gradient-to-b from-soft via-bg via-45% to-bg text-text font-body min-h-screen">
+
+<!-- Kontrol pratinjau -->
+<div class="sticky top-0 z-10 bg-surface border-b border-line">
+  <div class="max-w-5xl mx-auto px-4 py-3 space-y-2">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span class="text-xs font-semibold text-muted w-12">Palet</span>
+      <div id="ctl-pal" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span class="text-xs font-semibold text-muted w-12">Font</span>
+      <div id="ctl-font" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span class="text-xs font-semibold text-muted w-12">Tema</span>
+      <div id="ctl-mode" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span class="text-xs font-semibold text-muted w-12">Halaman</span>
+      <div id="ctl-pg" class="flex flex-wrap gap-2"></div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+  <!-- Contoh navbar -->
+  <header class="bg-surface border border-line rounded-xl px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-full bg-primary text-on flex items-center justify-center"><i class="fa-solid fa-shield-heart text-sm"></i></div>
+      <span class="font-head font-bold text-lg">LaporBullying</span>
+    </div>
+    <nav class="hidden sm:flex items-center gap-6 text-sm font-medium">
+      <a class="text-primary font-semibold underline underline-offset-4">Home</a>
+      <a class="text-muted">Laporan</a>
+      <a class="text-muted">Riwayat</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <span class="hidden sm:inline text-sm font-medium">Febri Pratama</span>
+      <button class="sm:hidden w-9 h-9 rounded-lg border border-line" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <div id="pg-home" class="space-y-6">
+
+  <!-- Banner bergradient dengan ombak (hanya halaman tertentu) -->
+  <section class="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-soft to-surface">
+    <div class="relative z-[1] px-6 pt-8 pb-20 sm:pb-24 max-w-xl">
+      <h1 class="font-head text-2xl sm:text-3xl font-extrabold mb-2">Kamu tidak sendirian.</h1>
+      <p class="text-sm sm:text-base">Ceritakan yang kamu alami atau lihat. Pihak sekolah akan membantu menanganinya.</p>
+    </div>
+    <svg class="absolute bottom-0 left-0 w-[120%] -ml-[10%] h-14 sm:h-20 animate-wave motion-reduce:animate-none" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="fill-primary" fill-opacity=".18" d="M0,60 C240,110 480,10 720,50 C960,90 1200,20 1440,60 L1440,120 L0,120Z"/>
+      <path class="fill-surface" d="M0,85 C240,40 480,120 720,80 C960,40 1200,110 1440,75 L1440,120 L0,120Z"/>
+    </svg>
+  </section>
+
+  <!-- Dua kartu utama -->
+  <section class="grid md:grid-cols-2 gap-4">
+    <div class="bg-surface border border-line rounded-xl p-5 flex flex-col justify-between gap-5">
+      <div>
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-soft text-primary px-2.5 py-1 rounded-md mb-3">Aksi Cepat</span>
+        <h2 class="font-head text-xl font-bold mb-1.5">Halo, Febri!</h2>
+        <p class="text-sm text-muted">Apakah kamu mengalami atau melihat tindakan perundungan? Identitasmu hanya dilihat pihak yang menangani laporanmu.</p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <button class="px-4 py-2.5 bg-primary text-on text-sm font-semibold rounded-lg"><i class="fa-solid fa-plus mr-1.5"></i>Ya, Laporkan Sekarang</button>
+        <button class="px-4 py-2.5 bg-soft text-primary text-sm font-semibold rounded-lg">Pelajari Cara Kerja</button>
+      </div>
+    </div>
+    <div class="bg-surface border border-line rounded-xl p-5 flex flex-col justify-between gap-5">
+      <div>
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-bad px-2.5 py-1 rounded-md mb-3" style="background:color-mix(in srgb,var(--c-bad) 14%,transparent)">Darurat / SOS</span>
+        <h2 class="font-head text-xl font-bold mb-1.5">Butuh Bantuan Segera?</h2>
+        <p class="text-sm text-muted">Jika situasi mendesak, langsung hubungi Guru BK piket hari ini.</p>
+      </div>
+      <div class="flex items-center justify-between gap-3 pt-4 border-t border-line">
+        <div class="text-xs text-muted"><p class="font-semibold text-text">BK Piket: Ibu Ratna Dewi</p><p>Aktif: 07.00 - 15.00 WIB</p></div>
+        <button class="px-4 py-2.5 text-sm font-semibold rounded-lg border-2 border-bad text-bad shrink-0"><i class="fa-solid fa-phone mr-1.5"></i>Hubungi SOS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Status laporan -->
+  <section class="bg-surface border border-line rounded-xl p-5">
+    <h2 class="font-head text-lg font-bold mb-3">Riwayat Laporan Terakhir</h2>
+    <div id="rows" class="divide-y divide-line border border-line rounded-lg"></div>
+  </section>
+  </div>
+
+  <!-- Contoh halaman kerja: hanya gradient latar, tanpa ombak -->
+  <section id="pg-form" class="hidden bg-surface border border-line rounded-xl p-5 space-y-4">
+    <h2 class="font-head text-lg font-bold">Buat laporan baru</h2>
+    <div class="space-y-1.5"><label class="text-sm font-semibold">Peran kamu</label><div id="chips-role" class="flex flex-wrap gap-2"></div></div>
+    <div class="space-y-1.5"><label class="text-sm font-semibold">Kategori (boleh lebih dari satu)</label><div id="chips-cat" class="flex flex-wrap gap-2"></div></div>
+    <div class="space-y-1.5"><label class="text-sm font-semibold">Ceritakan kejadiannya</label>
+      <textarea class="w-full h-24 bg-bg text-text border border-line rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Tulis dengan kata-katamu sendiri"></textarea></div>
+    <div class="flex flex-wrap gap-2.5">
+      <button class="px-4 py-2.5 bg-soft text-primary text-sm font-semibold rounded-lg"><i class="fa-solid fa-camera mr-1.5"></i>Ambil bukti</button>
+      <button class="px-4 py-2.5 bg-primary text-on text-sm font-semibold rounded-lg">Kirim laporan</button>
+    </div>
+  </section>
+
+  <!-- Token warna dan kontras -->
+  <section class="grid md:grid-cols-2 gap-4">
+    <div class="bg-surface border border-line rounded-xl p-5">
+      <h2 class="font-head text-lg font-bold mb-3">Token warna</h2>
+      <div id="swatches" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+    <div class="bg-surface border border-line rounded-xl p-5">
+      <h2 class="font-head text-lg font-bold mb-1">Kontras (standar AA = 4,5 atau lebih)</h2>
+      <p class="text-xs text-muted mb-3">Dihitung langsung dari palet yang sedang tampil.</p>
+      <div id="contrast" class="space-y-2 text-sm"></div>
+    </div>
+  </section>
+
+  <p class="text-xs text-muted pb-6">Contoh teks panjang: Laporanmu sudah kami terima. Guru BK akan meninjau, lalu wali kelas memvalidasi. Kamu akan mendapat kabar di halaman ini.</p>
+</div>
+
+<script>
+$(function () {
+  // Nilai warna per palet dan per tema
+  const PAL = {
+    A: { n: 'A. Teduh (teal)',
+      light: { bg: '#f3f8f7', surface: '#ffffff', line: '#d3e2de', text: '#12302c', muted: '#56706c', primary: '#0f766e', on: '#ffffff', soft: '#dcf0ec' },
+      dark:  { bg: '#0b1615', surface: '#12221f', line: '#25413c', text: '#e6f3f0', muted: '#92b2ab', primary: '#2dd4bf', on: '#042f2a', soft: '#17342f' } },
+    B: { n: 'B. Senja (indigo)',
+      light: { bg: '#f5f5fb', surface: '#ffffff', line: '#dcdcee', text: '#1e1c3b', muted: '#5f5c86', primary: '#4f46e5', on: '#ffffff', soft: '#e5e4fb' },
+      dark:  { bg: '#0e0e1b', surface: '#171730', line: '#2b2b50', text: '#ecebff', muted: '#a3a1cd', primary: '#818cf8', on: '#15133b', soft: '#25254a' } },
+    C: { n: 'C. Hangat (sage)',
+      light: { bg: '#faf7f1', surface: '#ffffff', line: '#e5ddcf', text: '#2a2923', muted: '#6a665a', primary: '#3b7a55', on: '#ffffff', soft: '#e2efe6' },
+      dark:  { bg: '#11160e', surface: '#1a2116', line: '#2e3a27', text: '#edf1e4', muted: '#a1ab92', primary: '#86c79a', on: '#0f2417', soft: '#24331f' } }
+  };
+  // Warna status dipakai bersama semua palet
+  const ST = { light: { ok: '#15803d', warn: '#b45309', bad: '#b91c1c' }, dark: { ok: '#4ade80', warn: '#fbbf24', bad: '#f87171' } };
+  const FONTS = {
+    1: { n: '1. Plus Jakarta Sans', head: "'Plus Jakarta Sans'", body: "'Plus Jakarta Sans'" },
+    2: { n: '2. Nunito + Inter', head: "'Nunito'", body: "'Inter'" },
+    3: { n: '3. Poppins + Inter', head: "'Poppins'", body: "'Inter'" }
+  };
+  const STATUS = [['#LPR-001 • Kantin Sekolah (Verbal)', 'Belum ditanggapi', 'muted'], ['#LPR-002 • Koridor Lantai 2 (Sosial)', 'Ditunggu', 'warn'],
+                  ['#LPR-003 • Lapangan (Fisik)', 'Diizinkan', 'ok'], ['#LPR-004 • Grup Kelas (Siber)', 'Ditolak', 'bad']];
+  const PAIRS = [['Teks utama', 'text', 'bg'], ['Teks pudar', 'muted', 'surface'], ['Teks tombol', 'on', 'primary'],
+                 ['Primary di kartu', 'primary', 'surface'], ['Status Diizinkan', 'ok', 'surface'], ['Status Ditunggu', 'warn', 'surface'], ['Status Ditolak / SOS', 'bad', 'surface']];
+
+  const S = { p: 'A', f: 1, pg: 'home', m: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' };
+  let V = {};
+
+  const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+  function pills(sel, items, key) {
+    $(sel).empty();
+    items.forEach(([id, label]) => $('<button>').text(label)
+      .addClass('px-3 h-8 rounded-full text-xs font-semibold border whitespace-nowrap ' + (String(S[key]) === String(id) ? 'bg-primary text-on border-primary' : 'bg-bg text-text border-line'))
+      .on('click', () => { S[key] = id; apply(); }).appendTo(sel));
+  }
+
+  function chips(sel, list, on) {
+    $(sel).html(list.map((t, i) => '<span class="px-3 py-1.5 rounded-full text-xs font-semibold border ' +
+      (on.includes(i) ? 'bg-primary text-on border-primary' : 'bg-bg text-text border-line') + '">' + t + '</span>').join(''));
+  }
+
+  function apply() {
+    V = { ...PAL[S.p][S.m], ...ST[S.m] };
+    const root = document.documentElement;
+    Object.entries(V).forEach(([k, v]) => root.style.setProperty('--c-' + k, v));
+    root.style.setProperty('--f-head', FONTS[S.f].head);
+    root.style.setProperty('--f-body', FONTS[S.f].body);
+    $(root).toggleClass('dark', S.m === 'dark');
+
+    pills('#ctl-pal', Object.entries(PAL).map(([k, v]) => [k, v.n]), 'p');
+    pills('#ctl-font', Object.entries(FONTS).map(([k, v]) => [k, v.n]), 'f');
+    pills('#ctl-mode', [['light', 'Terang'], ['dark', 'Gelap']], 'm');
+    pills('#ctl-pg', [['home', 'Home (banner + ombak)'], ['form', 'Form (gradient polos)']], 'pg');
+    $('#pg-home').toggle(S.pg === 'home');
+    $('#pg-form').toggle(S.pg === 'form');
+    chips('#chips-role', ['Korban', 'Saksi'], [0]);
+    chips('#chips-cat', ['Fisik', 'Verbal', 'Siber', 'Sosial'], [1, 2]);
+
+    $('#rows').html(STATUS.map(([t, s, c]) =>
+      '<div class="p-3.5 flex items-center justify-between gap-3"><div class="text-sm font-semibold min-w-0 truncate">' + t + '</div>' +
+      '<span class="text-xs font-semibold px-2.5 py-1 rounded-md shrink-0" style="color:var(--c-' + c + ');background:color-mix(in srgb,var(--c-' + c + ') 14%,transparent)">' + s + '</span></div>').join(''));
+
+    $('#swatches').html(Object.entries(V).map(([k, v]) =>
+      '<div class="flex items-center gap-2"><span class="w-8 h-8 rounded-md border border-line shrink-0" style="background:' + v + '"></span>' +
+      '<div class="min-w-0"><p class="text-xs font-semibold">' + k + '</p><p class="text-[11px] text-muted">' + v + '</p></div></div>').join(''));
+
+    $('#contrast').html(PAIRS.map(([n, a, b]) => {
+      const r = ratio(V[a], V[b]), ok = r >= 4.5;
+      return '<div class="flex items-center justify-between gap-3"><span>' + n + '</span><span class="font-semibold ' + (ok ? 'text-ok' : 'text-bad') + '">' +
+        r.toFixed(1).replace('.', ',') + (ok ? ' ✓' : ' ✗') + '</span></div>';
+    }).join(''));
+  }
+
+  apply();
+});
+</script>
+</body>
+</html>

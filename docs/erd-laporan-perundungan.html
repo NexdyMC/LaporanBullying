@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERD Website Laporan Perundungan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>
+// Semua warna disimpan di satu tempat: dipakai Tailwind dan canvas
+const COLORS = {
+  bg: '#0c1311', card: '#121e1a', head: '#173a2f', line: '#2b4c40',
+  accent: '#34d399', pk: '#fbbf24', fk: '#60a5fa', text: '#e6f4ec', muted: '#86a597'
+};
+tailwind.config = { theme: { extend: { colors: COLORS } } };
+</script>
+</head>
+<body class="bg-bg text-text h-screen flex flex-col overflow-hidden font-sans">
+
+<header class="flex items-center justify-between gap-3 px-3 py-2 bg-card border-b border-line">
+  <div class="min-w-0">
+    <h1 class="font-semibold text-sm sm:text-base truncate">
+      <i class="fa-solid fa-diagram-project text-accent mr-2"></i>ERD Website Laporan Perundungan
+    </h1>
+    <p class="text-xs text-muted hidden sm:block">Seret tabel untuk memindahkan, seret latar untuk menggeser, scroll untuk zoom.</p>
+  </div>
+  <div id="tools" class="flex gap-1 shrink-0"></div>
+</header>
+
+<main class="flex-1 relative min-h-0">
+  <canvas id="cv" class="absolute inset-0 w-full h-full touch-none cursor-grab"></canvas>
+</main>
+
+<footer class="px-3 py-1.5 bg-card border-t border-line text-xs text-muted flex flex-wrap gap-x-4 gap-y-1">
+  <span><b class="text-pk">PK</b> primary key</span>
+  <span><b class="text-fk">FK</b> foreign key</span>
+  <span>Kaki gagak = banyak, garis tegak = satu</span>
+</footer>
+
+<script>
+$(function () {
+  const W = 240, HH = 36, RH = 26;
+
+  // Prefix nama tabel (sama dengan 'prefix' di config/database.php Laravel)
+  const PREFIX = 'tb_';
+  const TS = [['created_at', 'timestamp'], ['updated_at', 'timestamp']];
+
+  // Kolom: [nama, tipe, flag, referensi 'tabel.kolom', satu-ke-satu]
+  const T = [
+    { n: 'users', x: 380, y: 40, c: [
+      ['id', 'int', 'pk'], ['name', 'varchar'], ['email', 'varchar'], ['email_verified_at', 'timestamp'],
+      ['no_telepon', 'varchar'], ['password', 'varchar'], ['role', 'varchar'], ['nomor_induk', 'varchar'],
+      ['kelas_id', 'int', 'fk', 'kelas.id'], ['remember_token', 'varchar'], ...TS] },
+    { n: 'kelas', x: 40, y: 60, c: [
+      ['id', 'int', 'pk'], ['nama_kelas', 'varchar'],
+      ['wali_kelas_id', 'int', 'fk', 'users.id', 1], ...TS] },
+    { n: 'kategori', x: 1100, y: 40, c: [['id', 'int', 'pk'], ['nama', 'varchar'], ...TS] },
+    { n: 'laporan', x: 740, y: 40, c: [
+      ['id', 'int', 'pk'], ['pelapor_id', 'int', 'fk', 'users.id'], ['korban_id', 'int', 'fk', 'users.id'],
+      ['peran_pelapor', 'varchar'], ['tanggal_kejadian', 'date'], ['lokasi_kejadian', 'varchar'],
+      ['deskripsi', 'text'], ['status', 'varchar'], ...TS] },
+    { n: 'laporan_kategori', x: 1100, y: 220, c: [
+      ['laporan_id', 'int', 'pk fk', 'laporan.id'], ['kategori_id', 'int', 'pk fk', 'kategori.id'], ...TS] },
+    { n: 'laporan_terlapor', x: 380, y: 440, c: [
+      ['laporan_id', 'int', 'pk fk', 'laporan.id'], ['terlapor_id', 'int', 'pk fk', 'users.id'], ...TS] },
+    { n: 'bukti_laporan', x: 740, y: 440, c: [
+      ['id', 'int', 'pk'], ['laporan_id', 'int', 'fk', 'laporan.id'], ['tipe', 'varchar'],
+      ['file_path', 'varchar'], ['diambil_pada', 'timestamp'], ...TS] },
+    { n: 'tanggapan', x: 1100, y: 440, c: [
+      ['id', 'int', 'pk'], ['laporan_id', 'int', 'fk', 'laporan.id'], ['user_id', 'int', 'fk', 'users.id'],
+      ['tahap', 'varchar'], ['catatan', 'text'], ...TS] },
+    { n: 'tindak_lanjut', x: 740, y: 720, c: [
+      ['id', 'int', 'pk'], ['laporan_id', 'int', 'fk', 'laporan.id'], ['guru_bk_id', 'int', 'fk', 'users.id'],
+      ['jenis', 'varchar'], ['tanggal', 'date'], ['catatan', 'text'], ...TS] }
+  ];
+
+  // Relasi dibaca otomatis dari kolom FK
+  const byName = Object.fromEntries(T.map(t => [t.n, t]));
+  const R = T.flatMap(t => t.c.flatMap((c, i) => {
+    if (!c[3]) return [];
+    const [dn, dc] = c[3].split('.'), d = byName[dn];
+    return [{ s: t, si: i, d, di: d.c.findIndex(x => x[0] === dc), one: !!c[4] }];
+  }));
+
+  const cv = $('#cv')[0], ctx = cv.getContext('2d');
+  let view = { x: 0, y: 0, k: 1 }, sel = null, drag = null, dpr = 1;
+
+  const h = t => HH + t.c.length * RH;
+  const anchor = (t, i, side) => ({ x: side > 0 ? t.x + W : t.x, y: t.y + HH + i * RH + RH / 2 });
+
+  function mark(c, p, d, many) {
+    c.beginPath();
+    if (many) [-7, 0, 7].forEach(v => { c.moveTo(p.x + d * 14, p.y); c.lineTo(p.x, p.y + v); });
+    else { c.moveTo(p.x + d * 10, p.y - 7); c.lineTo(p.x + d * 10, p.y + 7); }
+    c.stroke();
+  }
+
+  function render(c, k, ox, oy) {
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = COLORS.bg;
+    c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+    c.setTransform(k, 0, 0, k, ox, oy);
+    c.lineCap = 'round';
+
+    R.forEach(r => {
+      const a = r.s, b = r.d;
+      const sa = a.x + W + 20 < b.x ? 1 : (b.x + W + 20 < a.x ? -1 : -1);
+      const sb = a.x + W + 20 < b.x ? -1 : (b.x + W + 20 < a.x ? 1 : -1);
+      const p1 = anchor(a, r.si, sa), p2 = anchor(b, r.di, sb);
+      const off = sa === sb ? 90 : Math.max(40, Math.abs(p2.x - p1.x) / 2);
+      const on = sel && (a === sel || b === sel);
+      c.strokeStyle = on ? COLORS.accent : COLORS.muted;
+      c.globalAlpha = !sel || on ? 1 : 0.35;
+      c.lineWidth = on ? 2.4 : 1.4;
+      c.beginPath();
+      c.moveTo(p1.x, p1.y);
+      c.bezierCurveTo(p1.x + sa * off, p1.y, p2.x + sb * off, p2.y, p2.x, p2.y);
+      c.stroke();
+      mark(c, p1, sa, !r.one);
+      mark(c, p2, sb, false);
+      c.globalAlpha = 1;
+    });
+
+    T.forEach(t => {
+      const hh = h(t);
+      c.fillStyle = COLORS.card;
+      c.strokeStyle = t === sel ? COLORS.accent : COLORS.line;
+      c.lineWidth = t === sel ? 2 : 1.2;
+      c.beginPath(); c.roundRect(t.x, t.y, W, hh, 10); c.fill(); c.stroke();
+      c.fillStyle = COLORS.head;
+      c.beginPath(); c.roundRect(t.x, t.y, W, HH, [10, 10, 0, 0]); c.fill();
+      c.textBaseline = 'middle'; c.textAlign = 'left';
+      c.fillStyle = COLORS.text; c.font = '600 14px ui-sans-serif, system-ui, sans-serif';
+      c.fillText(PREFIX + t.n, t.x + 14, t.y + HH / 2);
+
+      t.c.forEach((col, i) => {
+        const top = t.y + HH + i * RH, my = top + RH / 2, fl = col[2] || '';
+        if (i) {
+          c.strokeStyle = COLORS.line; c.lineWidth = 0.5;
+          c.beginPath(); c.moveTo(t.x + 8, top); c.lineTo(t.x + W - 8, top); c.stroke();
+        }
+        c.textAlign = 'left';
+        c.font = '700 10px ui-monospace, monospace';
+        c.fillStyle = fl.includes('pk') ? COLORS.pk : COLORS.fk;
+        c.fillText([fl.includes('pk') && 'PK', fl.includes('fk') && 'FK'].filter(Boolean).join(' '), t.x + 12, my);
+        c.font = '500 12px ui-sans-serif, system-ui, sans-serif';
+        c.fillStyle = COLORS.text;
+        c.fillText(col[0], t.x + 52, my);
+        c.textAlign = 'right';
+        c.font = '11px ui-monospace, monospace';
+        c.fillStyle = COLORS.muted;
+        c.fillText(col[1], t.x + W - 12, my);
+      });
+    });
+  }
+
+  const redraw = () => render(ctx, view.k * dpr, view.x * dpr, view.y * dpr);
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const toW = p => ({ x: (p.x - view.x) / view.k, y: (p.y - view.y) / view.k });
+  const hit = w => [...T].reverse().find(t => w.x >= t.x && w.x <= t.x + W && w.y >= t.y && w.y <= t.y + h(t));
+  const mid = () => ({ x: cv.clientWidth / 2, y: cv.clientHeight / 2 });
+
+  function bounds() {
+    const x1 = Math.min(...T.map(t => t.x)), y1 = Math.min(...T.map(t => t.y));
+    const x2 = Math.max(...T.map(t => t.x + W)), y2 = Math.max(...T.map(t => t.y + h(t)));
+    return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  }
+
+  function zoom(f, c) {
+    const k = Math.min(2.5, Math.max(0.3, view.k * f));
+    view.x = c.x - (c.x - view.x) * k / view.k;
+    view.y = c.y - (c.y - view.y) * k / view.k;
+    view.k = k; redraw();
+  }
+
+  function fit() {
+    const b = bounds(), cw = cv.clientWidth, ch = cv.clientHeight;
+    view.k = Math.min((cw - 40) / b.w, (ch - 40) / b.h, 1.2);
+    view.x = (cw - b.w * view.k) / 2 - b.x * view.k;
+    view.y = (ch - b.h * view.k) / 2 - b.y * view.k;
+    redraw();
+  }
+
+  function exportPng() {
+    const b = bounds(), s = 2, o = document.createElement('canvas');
+    o.width = (b.w + 80) * s; o.height = (b.h + 80) * s;
+    render(o.getContext('2d'), s, (40 - b.x) * s, (40 - b.y) * s);
+    $('<a>', { href: o.toDataURL('image/png'), download: 'erd-laporan-perundungan.png' })[0].click();
+  }
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+    redraw();
+  }
+
+  // Tombol dibuat dari satu daftar
+  const BTN = 'w-9 h-9 rounded-lg bg-head hover:bg-line text-text border border-line transition-colors';
+  [['fa-plus', 'Perbesar', () => zoom(1.2, mid())],
+   ['fa-minus', 'Perkecil', () => zoom(0.83, mid())],
+   ['fa-expand', 'Pas layar', fit],
+   ['fa-download', 'Unduh PNG', exportPng]
+  ].forEach(([ic, tt, fn]) =>
+    $('<button>').attr({ title: tt, 'aria-label': tt }).addClass(BTN)
+      .html('<i class="fa-solid ' + ic + '"></i>').on('click', fn).appendTo('#tools'));
+
+  $(cv)
+    .on('pointerdown', e => {
+      const o = e.originalEvent, p = pos(o), w = toW(p), t = hit(w);
+      cv.setPointerCapture(o.pointerId);
+      sel = t || null;
+      if (t) { T.push(T.splice(T.indexOf(t), 1)[0]); drag = { t, dx: w.x - t.x, dy: w.y - t.y }; }
+      else drag = { px: p.x - view.x, py: p.y - view.y };
+      redraw();
+    })
+    .on('pointermove', e => {
+      if (!drag) return;
+      const p = pos(e.originalEvent);
+      if (drag.t) { const w = toW(p); drag.t.x = w.x - drag.dx; drag.t.y = w.y - drag.dy; }
+      else { view.x = p.x - drag.px; view.y = p.y - drag.py; }
+      redraw();
+    })
+    .on('pointerup pointercancel', () => { drag = null; })
+    .on('wheel', e => { e.preventDefault(); zoom(e.originalEvent.deltaY < 0 ? 1.1 : 0.9, pos(e.originalEvent)); });
+
+  $(window).on('resize', resize);
+  resize(); fit();
+});
+</script>
+</body>
+</html>

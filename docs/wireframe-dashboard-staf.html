@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wireframe Dashboard Zona Staf (Sidebar Responsif) - LaporBullying</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-100 text-neutral-800 min-h-screen flex flex-col font-sans">
+
+  <!-- Bar Pratinjau Role (Khusus Simulasi Wireframe) -->
+  <div class="bg-neutral-800 text-white px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+    <span class="font-semibold">Pratinjau Wireframe Zona Staf (Pilihan A — Sidebar Responsif):</span>
+    <div class="flex flex-wrap gap-1.5">
+      <button onclick="switchRole('bk')" class="role-tab px-3 py-1 rounded bg-white text-neutral-900 font-semibold" data-role="bk">Guru BK</button>
+      <button onclick="switchRole('wali')" class="role-tab px-3 py-1 rounded bg-neutral-700 text-neutral-200" data-role="wali">Wali Kelas</button>
+      <button onclick="switchRole('kepsek')" class="role-tab px-3 py-1 rounded bg-neutral-700 text-neutral-200" data-role="kepsek">Kepala Sekolah</button>
+      <button onclick="switchRole('admin')" class="role-tab px-3 py-1 rounded bg-neutral-700 text-neutral-200" data-role="admin">Admin</button>
+    </div>
+  </div>
+
+  <!-- Shell Dashboard -->
+  <div class="flex-1 flex relative">
+
+    <!-- Sidebar Desktop -->
+    <aside class="hidden lg:flex w-64 bg-white border-r-2 border-neutral-300 p-5 flex-col justify-between shrink-0">
+      <div class="space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-neutral-800 text-white flex items-center justify-center font-bold text-sm">LB</div>
+          <div>
+            <div class="font-bold text-sm">LaporBullying</div>
+            <div id="sb-role" class="text-xs text-neutral-500">Panel Guru BK</div>
+          </div>
+        </div>
+        <nav id="sb-menu" class="space-y-1 text-sm"></nav>
+      </div>
+      <div class="pt-4 border-t border-neutral-200 text-xs space-y-2">
+        <div>
+          <p id="sb-user" class="font-bold">Ibu Ratna Dewi, S.Pd.</p>
+          <p id="sb-sub" class="text-neutral-500">NIP19850101</p>
+        </div>
+        <a href="wireframe-profil.html" class="inline-block underline font-medium">Pengaturan Profil / Keluar</a>
+      </div>
+    </aside>
+
+    <!-- Mobile Drawer Overlay -->
+    <div id="mobile-drawer" class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden">
+      <div class="w-64 h-full bg-white border-r-2 border-neutral-300 p-5 flex flex-col justify-between">
+        <div class="space-y-6">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">Menu Navigasi</span>
+            <button onclick="toggleDrawer(false)" class="px-2.5 py-1 border border-neutral-300 rounded text-xs">✕</button>
+          </div>
+          <nav id="sb-menu-mobile" class="space-y-1 text-sm"></nav>
+        </div>
+        <div class="pt-4 border-t border-neutral-200 text-xs">
+          <p id="sb-user-mobile" class="font-bold">Ibu Ratna Dewi, S.Pd.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Konten Utama Kanan -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="h-16 bg-white border-b-2 border-neutral-300 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleDrawer(true)" class="lg:hidden px-3 py-1.5 border-2 border-neutral-300 rounded-lg text-sm font-bold" aria-label="Buka Menu">☰</button>
+          <h1 id="page-title" class="font-bold text-base sm:text-lg truncate">Dashboard Guru BK</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="sos-toggle" onclick="togglePiket()" class="hidden text-xs font-semibold px-3 py-1.5 border-2 border-neutral-800 rounded-lg">
+            Piket SOS: Aktif
+          </button>
+          <div class="w-8 h-8 rounded-full bg-neutral-300"></div>
+        </div>
+      </header>
+
+      <!-- Area Konten Dinamis -->
+      <main class="flex-1 p-4 sm:p-6 space-y-6 max-w-6xl w-full mx-auto">
+
+        <!-- VIEW 1: DASHBOARD / LIST UTAMA -->
+        <div id="view-main" class="space-y-6">
+          <!-- Stat Cards -->
+          <section id="stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+          <!-- Filter + Tabel / Kartu Responsif -->
+          <section class="bg-white border-2 border-neutral-300 rounded-lg p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 id="table-title" class="font-bold text-base">Daftar Laporan Masuk</h2>
+                <p id="table-sub" class="text-xs text-neutral-500">Klik detail untuk meninjau bukti dan mencatat penanganan.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input type="text" placeholder="Cari data..." class="border-2 border-neutral-300 rounded-lg px-3 py-1.5 text-xs bg-neutral-50">
+                <button id="main-cta" onclick="handleMainCta()" class="px-4 py-2 bg-neutral-800 text-white text-xs font-semibold rounded-lg">+ Aksi</button>
+              </div>
+            </div>
+
+            <!-- Filter Pills (untuk BK & Wali) -->
+            <div id="filter-pills" class="flex flex-wrap gap-2 text-xs">
+              <span class="px-3 py-1 rounded-lg bg-neutral-800 text-white font-semibold">Semua</span>
+              <span class="px-3 py-1 rounded-lg border border-neutral-300">Diterima</span>
+              <span class="px-3 py-1 rounded-lg border border-neutral-300">Diproses</span>
+              <span class="px-3 py-1 rounded-lg border border-neutral-300">Reopen</span>
+              <span class="px-3 py-1 rounded-lg border border-neutral-300">Selesai</span>
+            </div>
+
+            <!-- Daftar Baris Responsif (Kartu di Mobile, Baris Rapi di Desktop) -->
+            <div id="rows-container" class="divide-y divide-neutral-200 border-2 border-neutral-200 rounded-lg"></div>
+          </section>
+        </div>
+
+        <!-- VIEW 2: DETAIL PENANGANAN KASUS (Untuk Guru BK & Wali Kelas) -->
+        <div id="view-detail" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="closeDetail()" class="px-4 py-2 text-xs font-semibold bg-white border-2 border-neutral-300 hover:border-neutral-800 rounded-lg">
+              ← Kembali ke Daftar
+            </button>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold px-2.5 py-1 bg-neutral-200 border border-neutral-300 rounded">Privasi: Rahasiakan Pelapor</span>
+              <button id="btn-bap" onclick="alert('Simulasi: Mengunduh Berita Acara Kasus (BAP) PDF')" class="px-3 py-1.5 text-xs font-semibold bg-neutral-800 text-white rounded-lg">
+                Ekspor BAP PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Laporan & Bukti -->
+          <div class="bg-white border-2 border-neutral-300 rounded-lg p-5 space-y-4">
+            <div class="border-b border-neutral-200 pb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-bold text-base">#LPR-003 — Kantin Sekolah (Verbal, Pemalakan)</h2>
+              <span class="text-xs font-bold px-2.5 py-1 bg-neutral-200 rounded">Status: Diproses</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div><span class="text-neutral-500 block">Korban:</span><strong>Febri Pratama (X RPL 1)</strong></div>
+              <div><span class="text-neutral-500 block">Terlapor / Pelaku:</span><strong>Dimas Saputra (XI RPL 1)</strong></div>
+              <div><span class="text-neutral-500 block">Bukti:</span><strong class="underline">foto-bukti-kantin.jpg</strong></div>
+            </div>
+            <p class="text-xs bg-neutral-50 border border-neutral-200 rounded p-3">
+              "Uang jajan saya diminta paksa saat jam istirahat di kantin sekolah."
+            </p>
+          </div>
+
+          <!-- Kolaborasi Tanggapan & Tindak Lanjut -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Form Tanggapan (Wali Kelas & Guru BK) -->
+            <div class="bg-white border-2 border-neutral-300 rounded-lg p-5 space-y-3">
+              <h3 class="font-bold text-sm">Catatan / Tanggapan</h3>
+              <div class="p-3 bg-neutral-50 border border-neutral-200 rounded text-xs">
+                <strong>Bapak Agus (Wali X RPL 1):</strong> Anak ini memang terlihat cemas 2 hari terakhir.
+              </div>
+              <select id="detail-status-select" class="w-full border-2 border-neutral-300 rounded-lg px-3 py-2 text-xs bg-neutral-50">
+                <option>Tahap: Diverifikasi</option>
+                <option selected>Tahap: Diproses</option>
+                <option>Tahap: Selesai</option>
+                <option>Tolak Laporan (Isi Alasan)</option>
+              </select>
+              <textarea rows="3" placeholder="Tulis catatan tanggapan..." class="w-full border-2 border-neutral-300 rounded-lg p-2.5 text-xs bg-neutral-50"></textarea>
+              <button onclick="alert('Tanggapan tersimpan ke tabel tanggapan!')" class="w-full py-2 bg-neutral-800 text-white text-xs font-semibold rounded-lg">
+                Simpan Tanggapan
+              </button>
+            </div>
+
+            <!-- Form Tindak Lanjut (Khusus Guru BK) -->
+            <div id="bk-tindak-box" class="bg-white border-2 border-neutral-300 rounded-lg p-5 space-y-3">
+              <h3 class="font-bold text-sm">Tindak Lanjut Resmi (Khusus Guru BK)</h3>
+              <select class="w-full border-2 border-neutral-300 rounded-lg px-3 py-2 text-xs bg-neutral-50">
+                <option>Konseling</option>
+                <option>Mediasi</option>
+                <option>Panggilan Orang Tua</option>
+                <option>Pembinaan</option>
+                <option>Sanksi</option>
+              </select>
+              <input type="date" class="w-full border-2 border-neutral-300 rounded-lg px-3 py-2 text-xs bg-neutral-50">
+              <textarea rows="2" placeholder="Hasil tindakan / kesepakatan pertemuan..." class="w-full border-2 border-neutral-300 rounded-lg p-2.5 text-xs bg-neutral-50"></textarea>
+              <button onclick="alert('Tindak lanjut tersimpan ke tabel tindak_lanjut!')" class="w-full py-2 bg-neutral-800 text-white text-xs font-semibold rounded-lg">
+                + Catat Tindak Lanjut
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+<script>
+  const DATA = {
+    bk: {
+      sbRole: 'Panel Guru BK',
+      user: 'Ibu Ratna Dewi, S.Pd.',
+      sub: 'NIP19850101 • Guru BK',
+      title: 'Dashboard Guru BK',
+      showSos: true,
+      showFilters: true,
+      tableTitle: 'Semua Laporan Masuk',
+      tableSub: 'Laporan siswa masuk bersamaan ke Guru BK dan Wali Kelas.',
+      cta: 'Ekspor Laporan',
+      menu: ['Dashboard', 'Semua Laporan', 'Kasus Reopen (1)', 'Jadwal Piket SOS'],
+      stats: [['Laporan Baru', '4'], ['Diproses', '6'], ['Kasus Reopen', '1'], ['Selesai', '18']],
+      rows: [
+        ['#LPR-004 • Lapangan Basket', 'Fisik, Verbal • Andi Pratama (X RPL 1)', 'Diterima', true],
+        ['#LPR-003 • Kantin Sekolah', 'Verbal, Pemalakan • Febri Pratama (X RPL 1)', 'Diproses', true],
+        ['#LPR-002 • Grup WhatsApp', 'Siber • Eka Putri (XI RPL 1)', 'Reopen', true],
+        ['#LPR-001 • Koridor Lt. 2', 'Sosial • Budi Setiawan (X RPL 1)', 'Selesai', true]
+      ]
+    },
+    wali: {
+      sbRole: 'Panel Wali Kelas',
+      user: 'Bapak Agus Santoso, S.Kom.',
+      sub: 'Wali Kelas X RPL 1',
+      title: 'Dashboard Wali Kelas (X RPL 1)',
+      showSos: false,
+      showFilters: true,
+      tableTitle: 'Laporan Siswa Kelas X RPL 1',
+      tableSub: 'Pantau kasus anak didik Anda dan tambahkan catatan observasi.',
+      cta: 'Daftar Siswa Kelas',
+      menu: ['Dashboard', 'Laporan Kelas Saya', 'Daftar Siswa X RPL 1'],
+      stats: [['Total Kelas X RPL 1', '8'], ['Perlu Catatan Wali', '1'], ['Diproses BK', '2'], ['Selesai', '5']],
+      rows: [
+        ['#LPR-004 • Lapangan Basket', 'Andi Pratama (Korban) • Terlapor: Dimas (XI RPL 1)', 'Perlu Catatan', true],
+        ['#LPR-003 • Kantin Sekolah', 'Febri Pratama (Korban) • Terlapor: Dimas (XI RPL 1)', 'Diproses BK', true],
+        ['#LPR-001 • Koridor Lt. 2', 'Budi Setiawan (Korban)', 'Selesai', true]
+      ]
+    },
+    kepsek: {
+      sbRole: 'Panel Kepala Sekolah',
+      user: 'Drs. H. Bambang Sutrisno',
+      sub: 'Kepala Sekolah',
+      title: 'Rekap & Statistik Sekolah',
+      showSos: false,
+      showFilters: false,
+      tableTitle: 'Rekapitulasi Kasus per Kategori',
+      tableSub: 'Data agregat anonim untuk evaluasi sekolah dan laporan Dinas Pendidikan.',
+      cta: 'Ekspor Rekap PDF / Excel',
+      menu: ['Dashboard Statistik', 'Rekap per Kategori', 'Rekap per Kelas'],
+      stats: [['Total Kasus Semester', '29'], ['Tingkat Selesai', '86%'], ['Kasus Aktif', '4'], ['Kasus Berat', '1']],
+      rows: [
+        ['Kategori: Verbal', '12 Laporan (41%) • Sebaran: X RPL 1, XI RPL 1', 'Stabil', false],
+        ['Kategori: Siber (Cyberbullying)', '8 Laporan (28%) • Sebaran: Grup Kelas', 'Perlu Edukasi', false],
+        ['Kategori: Fisik & Pemalakan', '9 Laporan (31%) • Semua dalam penanganan BK', 'Ditangani BK', false]
+      ]
+    },
+    admin: {
+      sbRole: 'Panel Admin',
+      user: 'Administrator',
+      sub: 'ADM001 • Pengelola Sistem',
+      title: 'Manajemen Master Data',
+      showSos: false,
+      showFilters: false,
+      tableTitle: 'Data Pengguna (Users)',
+      tableSub: 'Kelola akun siswa, wali kelas, guru BK, kepala sekolah, kelas, dan kategori.',
+      cta: '+ Tambah Pengguna',
+      menu: ['Dashboard', 'Data Pengguna', 'Data Kelas & Wali', 'Kategori Bullying'],
+      stats: [['Total Pengguna', '420'], ['Jumlah Kelas', '12'], ['Guru BK & Wali', '15'], ['Kategori Aktif', '6']],
+      rows: [
+        ['Febri Pratama (NIS2026001)', 'febri@siswa.sch.id • Kelas X RPL 1 • Role: Siswa', 'Reset Password', false],
+        ['Ibu Ratna Dewi (NIP19850101)', 'bk1@safevoice.sch.id • Role: Guru BK', 'Edit Akun', false],
+        ['Bapak Agus Santoso (NIP19890520)', 'wali1@safevoice.sch.id • Wali X RPL 1 • Role: Guru', 'Edit Akun', false]
+      ]
+    }
+  };
+
+  let currentRole = 'bk';
+  let piketAktif = true;
+
+  function switchRole(role) {
+    currentRole = role;
+    closeDetail();
+
+    document.querySelectorAll('.role-tab').forEach(b => {
+      const active = b.dataset.role === role;
+      b.className = active
+        ? 'role-tab px-3 py-1 rounded bg-white text-neutral-900 font-semibold'
+        : 'role-tab px-3 py-1 rounded bg-neutral-700 text-neutral-200';
+    });
+
+    const d = DATA[role];
+    document.getElementById('sb-role').textContent = d.sbRole;
+    document.getElementById('sb-user').textContent = d.user;
+    document.getElementById('sb-user-mobile').textContent = d.user;
+    document.getElementById('sb-sub').textContent = d.sub;
+    document.getElementById('page-title').textContent = d.title;
+    document.getElementById('table-title').textContent = d.tableTitle;
+    document.getElementById('table-sub').textContent = d.tableSub;
+    document.getElementById('main-cta').textContent = d.cta;
+    document.getElementById('sos-toggle').classList.toggle('hidden', !d.showSos);
+    document.getElementById('filter-pills').classList.toggle('hidden', !d.showFilters);
+
+    const menuHtml = d.menu.map((m, i) =>
+      `<a href="#" class="block px-3 py-2 rounded-lg ${i === 0 ? 'bg-neutral-800 text-white font-semibold' : 'text-neutral-600 hover:bg-neutral-100'}">${m}</a>`
+    ).join('');
+    document.getElementById('sb-menu').innerHTML = menuHtml;
+    document.getElementById('sb-menu-mobile').innerHTML = menuHtml;
+
+    document.getElementById('stats-grid').innerHTML = d.stats.map(([lbl, val]) =>
+      `<div class="bg-white border-2 border-neutral-300 rounded-lg p-4">
+        <div class="text-xs text-neutral-500">${lbl}</div>
+        <div class="text-2xl font-bold mt-1">${val}</div>
+      </div>`
+    ).join('');
+
+    document.getElementById('rows-container').innerHTML = d.rows.map(([title, sub, badge, canDetail]) =>
+      `<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="font-bold text-sm">${title}</div>
+          <div class="text-xs text-neutral-600">${sub}</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-xs font-semibold px-2.5 py-1 bg-neutral-200 border border-neutral-300 rounded">${badge}</span>
+          ${canDetail ? `<button onclick="openDetail()" class="px-3 py-1.5 text-xs font-semibold border-2 border-neutral-300 hover:border-neutral-800 rounded-lg">Detail →</button>` : ''}
+        </div>
+      </div>`
+    ).join('');
+  }
+
+  function openDetail() {
+    document.getElementById('view-main').classList.add('hidden');
+    document.getElementById('view-detail').classList.remove('hidden');
+    const isBk = currentRole === 'bk';
+    document.getElementById('bk-tindak-box').classList.toggle('hidden', !isBk);
+    document.getElementById('btn-bap').classList.toggle('hidden', !isBk);
+    document.getElementById('detail-status-select').classList.toggle('hidden', !isBk);
+  }
+
+  function closeDetail() {
+    document.getElementById('view-detail').classList.add('hidden');
+    document.getElementById('view-main').classList.remove('hidden');
+  }
+
+  function toggleDrawer(open) {
+    document.getElementById('mobile-drawer').classList.toggle('hidden', !open);
+  }
+
+  function togglePiket() {
+    piketAktif = !piketAktif;
+    document.getElementById('sos-toggle').textContent = piketAktif ? 'Piket SOS: Aktif' : 'Piket SOS: Nonaktif';
+  }
+
+  function handleMainCta() {
+    if (currentRole === 'kepsek') alert('Simulasi: Ekspor Rekap Sekolah (PDF / Excel)');
+    else if (currentRole === 'admin') alert('Simulasi: Buka Modal Tambah Pengguna Baru');
+    else alert('Simulasi: Aksi cepat ' + DATA[currentRole].cta);
+  }
+
+  switchRole('bk');
+</script>
+</body>
+</html>

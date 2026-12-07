@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flowchart Login - Website Laporan Perundungan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>
+// Semua warna disimpan di satu tempat: dipakai Tailwind dan canvas
+const COLORS = {
+  bg: '#0c1311', card: '#121e1a', head: '#173a2f', line: '#3a5e50',
+  accent: '#34d399', pk: '#fbbf24', fk: '#60a5fa', err: '#f87171',
+  text: '#e6f4ec', muted: '#86a597'
+};
+tailwind.config = { theme: { extend: { colors: COLORS } } };
+</script>
+</head>
+<body class="bg-bg text-text h-screen flex flex-col overflow-hidden font-sans">
+
+<header class="flex items-center justify-between gap-3 px-3 py-2 bg-card border-b border-line">
+  <div class="min-w-0">
+    <h1 class="font-semibold text-sm sm:text-base truncate">
+      <i class="fa-solid fa-right-to-bracket text-accent mr-2"></i>Flowchart Login
+    </h1>
+    <p class="text-xs text-muted hidden sm:block">Seret latar untuk menggeser, scroll untuk zoom. Coba tombol simulasi di bawah.</p>
+  </div>
+  <div id="tools" class="flex gap-1 shrink-0"></div>
+</header>
+
+<div class="bg-card border-b border-line px-3 py-2">
+  <div id="sim" class="flex gap-2 overflow-x-auto pb-1"></div>
+  <p id="status" class="text-xs text-muted mt-1 truncate">Pilih satu skenario untuk melihat alurnya berjalan langkah demi langkah.</p>
+</div>
+
+<main class="flex-1 relative min-h-0">
+  <canvas id="cv" class="absolute inset-0 w-full h-full touch-none cursor-grab"></canvas>
+</main>
+
+<footer id="legend" class="px-3 py-1.5 bg-card border-t border-line text-xs text-muted flex flex-wrap gap-x-4 gap-y-1"></footer>
+
+<script>
+$(function () {
+  // Ukuran bawaan per jenis simbol: [lebar, tinggi]
+  const SZ = { term: [140, 44], proc: [220, 56], io: [220, 56], dec: [240, 100], err: [220, 56] };
+
+  // Simpul: x,y = titik tengah
+  const N = [
+    { id: 'mulai', k: 'term', x: 520, y: 40, t: 'Mulai' },
+    { id: 'buka', k: 'proc', x: 520, y: 130, t: 'Buka halaman login' },
+    { id: 'input', k: 'io', x: 520, y: 230, w: 260, t: 'Isi email / no. telepon dan password' },
+    { id: 'cari', k: 'proc', x: 520, y: 340, w: 260, h: 64, t: 'Sistem mencari akun (email atau no. telepon cocok)' },
+    { id: 'akun', k: 'dec', x: 520, y: 460, t: 'Akun ditemukan?' },
+    { id: 'pass', k: 'dec', x: 520, y: 600, t: 'Password benar?' },
+    { id: 'err', k: 'err', x: 880, y: 460, w: 240, h: 72, t: 'Tampilkan pesan: akun tidak ditemukan atau password salah' },
+    { id: 'sesi', k: 'proc', x: 520, y: 730, t: 'Buat sesi login' },
+    { id: 'role', k: 'dec', x: 520, y: 850, t: 'Role pengguna?' },
+    { id: 'siswa', k: 'proc', x: 160, y: 1000, w: 160, t: 'Dashboard siswa' },
+    { id: 'wali', k: 'proc', x: 340, y: 1000, w: 160, t: 'Dashboard wali kelas' },
+    { id: 'bk', k: 'proc', x: 520, y: 1000, w: 160, t: 'Dashboard guru BK' },
+    { id: 'kepsek', k: 'proc', x: 700, y: 1000, w: 160, t: 'Dashboard kepala sekolah' },
+    { id: 'admin', k: 'proc', x: 880, y: 1000, w: 160, t: 'Dashboard admin' },
+    { id: 'selesai', k: 'term', x: 520, y: 1140, t: 'Selesai' }
+  ];
+  N.forEach(n => { n.w = n.w || SZ[n.k][0]; n.h = n.h || SZ[n.k][1]; });
+  const byId = Object.fromEntries(N.map(n => [n.id, n]));
+
+  // Panah: [dari, ke, sisi-keluar, sisi-masuk, label, titik-belok, indeks-segmen-label]
+  const ROLES = [['siswa', 'siswa'], ['wali', 'wali kelas'], ['bk', 'guru BK'], ['kepsek', 'kepala sekolah'], ['admin', 'admin']];
+  const E = [
+    ['mulai', 'buka'], ['buka', 'input'], ['input', 'cari'], ['cari', 'akun'],
+    ['akun', 'pass', 'b', 't', 'Ya'],
+    ['akun', 'err', 'r', 'l', 'Tidak'],
+    ['pass', 'sesi', 'b', 't', 'Ya'],
+    ['pass', 'err', 'r', 'b', 'Tidak', [[880, 600]]],
+    ['err', 'input', 't', 'r', 'Coba lagi', [[880, 230]]],
+    ['sesi', 'role'],
+    ...ROLES.map(([id, lb]) => ['role', id, 'b', 't', lb, [], -1]),
+    ...ROLES.map(([id]) => [id, 'selesai'])
+  ];
+
+  // Skenario simulasi
+  const BASE = ['mulai', 'buka', 'input', 'cari', 'akun', 'pass', 'sesi', 'role'];
+  const SC = [
+    ['Login siswa', [...BASE, 'siswa', 'selesai']],
+    ['Login guru BK', [...BASE, 'bk', 'selesai']],
+    ['Akun tidak ditemukan', ['mulai', 'buka', 'input', 'cari', 'akun', 'err', 'input']],
+    ['Password salah', ['mulai', 'buka', 'input', 'cari', 'akun', 'pass', 'err', 'input']]
+  ];
+
+  const cv = $('#cv')[0], ctx = cv.getContext('2d');
+  let view = { x: 0, y: 0, k: 1 }, drag = null, dpr = 1, timer = null, act = { n: [], e: [] };
+
+  const anchor = (n, s) => ({ t: [n.x, n.y - n.h / 2], b: [n.x, n.y + n.h / 2], l: [n.x - n.w / 2, n.y], r: [n.x + n.w / 2, n.y] }[s]);
+
+  function path(e) {
+    const [f, t, s = 'b', en = 't', , via] = e;
+    const p1 = anchor(byId[f], s), p2 = anchor(byId[t], en);
+    if (via && via.length) return [p1, ...via, p2];
+    if (p1[0] === p2[0] || p1[1] === p2[1]) return [p1, p2];
+    const my = (p1[1] + p2[1]) / 2;
+    return [p1, [p1[0], my], [p2[0], my], p2];
+  }
+
+  function wrap(c, text, maxW) {
+    const lines = []; let cur = '';
+    text.split(' ').forEach(w => {
+      const t = cur ? cur + ' ' + w : w;
+      if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    lines.push(cur); return lines;
+  }
+
+  function shape(c, n) {
+    const l = n.x - n.w / 2, r = n.x + n.w / 2, tp = n.y - n.h / 2, b = n.y + n.h / 2, sk = 18;
+    c.beginPath();
+    if (n.k === 'term') c.roundRect(l, tp, n.w, n.h, n.h / 2);
+    else if (n.k === 'dec') { c.moveTo(n.x, tp); c.lineTo(r, n.y); c.lineTo(n.x, b); c.lineTo(l, n.y); c.closePath(); }
+    else if (n.k === 'io') { c.moveTo(l + sk, tp); c.lineTo(r, tp); c.lineTo(r - sk, b); c.lineTo(l, b); c.closePath(); }
+    else c.roundRect(l, tp, n.w, n.h, 8);
+  }
+
+  const EDGE = { term: 'accent', proc: 'line', io: 'fk', dec: 'pk', err: 'err' };
+
+  function render(c, k, ox, oy) {
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = COLORS.bg; c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+    c.setTransform(k, 0, 0, k, ox, oy);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+
+    // Panah
+    E.forEach(e => {
+      const pts = path(e), on = act.e.includes(e[0] + '>' + e[1]);
+      c.strokeStyle = on ? COLORS.accent : COLORS.muted; c.fillStyle = c.strokeStyle;
+      c.lineWidth = on ? 3 : 1.6;
+      c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+      const a = pts[pts.length - 2], z = pts[pts.length - 1], g = Math.atan2(z[1] - a[1], z[0] - a[0]);
+      c.beginPath(); c.moveTo(z[0], z[1]);
+      c.lineTo(z[0] - 10 * Math.cos(g - 0.45), z[1] - 10 * Math.sin(g - 0.45));
+      c.lineTo(z[0] - 10 * Math.cos(g + 0.45), z[1] - 10 * Math.sin(g + 0.45)); c.fill();
+      if (e[4]) {
+        const i = e[6] === -1 ? pts.length - 2 : (e[6] || 0), mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+        c.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+        const tw = c.measureText(e[4]).width + 10;
+        c.fillStyle = COLORS.bg; c.fillRect(mx - tw / 2, my - 9, tw, 18);
+        c.fillStyle = on ? COLORS.accent : COLORS.muted; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(e[4], mx, my);
+      }
+    });
+
+    // Simpul
+    const cur = act.n[act.n.length - 1];
+    N.forEach(n => {
+      const vis = act.n.includes(n.id), now = n.id === cur;
+      shape(c, n);
+      c.fillStyle = now ? COLORS.accent : COLORS.card; c.fill();
+      c.strokeStyle = vis ? COLORS.accent : COLORS[EDGE[n.k]]; c.lineWidth = vis ? 3 : 1.8; c.stroke();
+      c.fillStyle = now ? COLORS.bg : COLORS.text;
+      c.font = '600 13px ui-sans-serif, system-ui, sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      const ls = wrap(c, n.t, n.k === 'dec' ? n.w * 0.55 : n.w - (n.k === 'io' ? 50 : 24));
+      ls.forEach((s, i) => c.fillText(s, n.x, n.y + (i - (ls.length - 1) / 2) * 16));
+    });
+  }
+
+  const redraw = () => render(ctx, view.k * dpr, view.x * dpr, view.y * dpr);
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const mid = () => ({ x: cv.clientWidth / 2, y: cv.clientHeight / 2 });
+
+  function bounds() {
+    const x1 = Math.min(...N.map(n => n.x - n.w / 2)), y1 = Math.min(...N.map(n => n.y - n.h / 2));
+    const x2 = Math.max(...N.map(n => n.x + n.w / 2)), y2 = Math.max(...N.map(n => n.y + n.h / 2));
+    return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  }
+
+  function zoom(f, c) {
+    const k = Math.min(2.5, Math.max(0.2, view.k * f));
+    view.x = c.x - (c.x - view.x) * k / view.k; view.y = c.y - (c.y - view.y) * k / view.k;
+    view.k = k; redraw();
+  }
+
+  function fit() {
+    const b = bounds(), cw = cv.clientWidth, ch = cv.clientHeight;
+    view.k = Math.min((cw - 30) / b.w, (ch - 30) / b.h, 1.2);
+    view.x = (cw - b.w * view.k) / 2 - b.x * view.k;
+    view.y = (ch - b.h * view.k) / 2 - b.y * view.k;
+    redraw();
+  }
+
+  function exportPng() {
+    const b = bounds(), s = 2, o = document.createElement('canvas');
+    o.width = (b.w + 80) * s; o.height = (b.h + 80) * s;
+    render(o.getContext('2d'), s, (40 - b.x) * s, (40 - b.y) * s);
+    $('<a>', { href: o.toDataURL('image/png'), download: 'flowchart-login.png' })[0].click();
+  }
+
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+    redraw();
+  }
+
+  function reset() {
+    clearInterval(timer); act = { n: [], e: [] };
+    $('#status').text('Pilih satu skenario untuk melihat alurnya berjalan langkah demi langkah.');
+    redraw();
+  }
+
+  function run(seq) {
+    clearInterval(timer); act = { n: [], e: [] };
+    let i = 0;
+    const step = () => {
+      if (i >= seq.length) { clearInterval(timer); return; }
+      if (i) act.e.push(seq[i - 1] + '>' + seq[i]);
+      act.n.push(seq[i]);
+      $('#status').text('Langkah ' + (i + 1) + ': ' + byId[seq[i]].t);
+      redraw(); i++;
+    };
+    step(); timer = setInterval(step, 800);
+  }
+
+  // Tombol dibuat dari daftar
+  const BTN = 'w-9 h-9 rounded-lg bg-head hover:bg-line text-text border border-line transition-colors';
+  [['fa-plus', 'Perbesar', () => zoom(1.2, mid())], ['fa-minus', 'Perkecil', () => zoom(0.83, mid())],
+   ['fa-expand', 'Pas layar', fit], ['fa-download', 'Unduh PNG', exportPng]
+  ].forEach(([ic, tt, fn]) => $('<button>').attr({ title: tt, 'aria-label': tt }).addClass(BTN)
+    .html('<i class="fa-solid ' + ic + '"></i>').on('click', fn).appendTo('#tools'));
+
+  const SBTN = 'shrink-0 px-3 h-8 rounded-lg text-xs font-medium bg-head hover:bg-line border border-line whitespace-nowrap';
+  SC.forEach(([nm, seq]) => $('<button>').addClass(SBTN)
+    .html('<i class="fa-solid fa-play text-accent mr-1.5"></i>' + nm).on('click', () => run(seq)).appendTo('#sim'));
+  $('<button>').addClass(SBTN).html('<i class="fa-solid fa-rotate-left mr-1.5"></i>Reset').on('click', reset).appendTo('#sim');
+
+  // Legenda simbol
+  [['rounded-full border-accent', 'Mulai / Selesai'], ['rounded border-line', 'Proses'], ['-skew-x-12 border-fk', 'Input / Output'],
+   ['rotate-45 border-pk !w-3', 'Keputusan'], ['rounded border-err', 'Pesan kesalahan']
+  ].forEach(([cl, tx]) => $('<span class="flex items-center gap-1.5">').html('<i class="inline-block w-5 h-3 border-2 ' + cl + '"></i>' + tx).appendTo('#legend'));
+
+  $(cv)
+    .on('pointerdown', e => { const o = e.originalEvent, p = pos(o); cv.setPointerCapture(o.pointerId); drag = { px: p.x - view.x, py: p.y - view.y }; })
+    .on('pointermove', e => { if (!drag) return; const p = pos(e.originalEvent); view.x = p.x - drag.px; view.y = p.y - drag.py; redraw(); })
+    .on('pointerup pointercancel', () => { drag = null; })
+    .on('wheel', e => { e.preventDefault(); zoom(e.originalEvent.deltaY < 0 ? 1.1 : 0.9, pos(e.originalEvent)); });
+
+  $(window).on('resize', resize);
+  resize(); fit();
+});
+</script>
+</body>
+</html>

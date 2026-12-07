@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semua Laporan Guru BK - LaporBullying</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap">
+<script src="staff-ui.js"></script>
+</head>
+<body class="bg-bg text-text font-body min-h-screen">
+
+<div id="page-content" class="hidden space-y-6">
+  <!-- VIEW DAFTAR LAPORAN -->
+  <section id="view-list" class="bg-surface border border-line rounded-xl p-5 space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h2 class="font-head font-bold text-base">Daftar Semua Laporan Masuk</h2>
+        <p class="text-xs text-muted">Pilih laporan untuk meninjau bukti, membaca catatan wali kelas, dan mencatat tindak lanjut.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <input id="cari" type="text" placeholder="Cari kode, siswa, atau lokasi..." class="border border-line bg-bg rounded-lg px-3 py-2 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-primary">
+        <button id="btn-export-rekap" class="px-3.5 py-2 bg-soft text-primary text-xs font-semibold rounded-lg"><i class="fa-solid fa-file-export mr-1.5"></i>Ekspor Rekap</button>
+      </div>
+    </div>
+
+    <div id="filters" class="flex flex-wrap gap-2"></div>
+    <div id="rows" class="divide-y divide-line border border-line rounded-lg"></div>
+  </section>
+
+  <!-- VIEW DETAIL PENANGANAN KASUS -->
+  <section id="view-detail" class="hidden space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <button id="btn-back" class="px-3.5 py-2 text-xs font-semibold bg-surface border border-line rounded-lg hover:border-primary">
+        <i class="fa-solid fa-arrow-left mr-1.5"></i>Kembali ke Daftar
+      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-soft text-primary"><i class="fa-solid fa-lock mr-1"></i>Privasi Pelapor Terjaga</span>
+        <button id="btn-bap" class="px-3.5 py-2 text-xs font-semibold bg-primary text-on rounded-lg">
+          <i class="fa-solid fa-file-pdf mr-1.5"></i>Ekspor BAP PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Ringkasan Kasus -->
+    <div class="bg-surface border border-line rounded-xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
+        <div>
+          <span id="d-meta" class="text-xs text-muted font-semibold"></span>
+          <h2 id="d-title" class="font-head font-bold text-lg"></h2>
+        </div>
+        <div id="d-badge"></div>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 bg-bg rounded-lg border border-line"><span class="text-muted block mb-0.5">Korban</span><strong id="d-korban"></strong></div>
+        <div class="p-3 bg-bg rounded-lg border border-line"><span class="text-muted block mb-0.5">Terlapor / Pelaku</span><strong id="d-terlapor"></strong></div>
+        <div class="p-3 bg-bg rounded-lg border border-line"><span class="text-muted block mb-0.5">Lampiran Bukti</span><strong id="d-bukti" class="text-primary underline cursor-pointer"></strong></div>
+      </div>
+      <div>
+        <span class="text-xs font-semibold text-muted block mb-1">Kronologi Kejadian</span>
+        <p id="d-kronologi" class="text-sm bg-bg border border-line rounded-lg p-3.5"></p>
+      </div>
+    </div>
+
+    <!-- Kolaborasi Catatan & Tindak Lanjut Resmi BK -->
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="bg-surface border border-line rounded-xl p-5 space-y-3">
+        <h3 class="font-head font-bold text-sm">Riwayat Tanggapan & Catatan Wali</h3>
+        <div id="d-notes" class="space-y-2 text-xs"></div>
+        <div class="pt-2 border-t border-line space-y-2.5">
+          <label class="text-xs font-semibold block">Perbarui Tahap / Status Laporan</label>
+          <select id="d-status-select" class="w-full border border-line bg-bg rounded-lg px-3 py-2 text-xs">
+            <option value="diterima">Diterima (Menunggu Verifikasi)</option>
+            <option value="diproses">Diproses (Sedang Ditangani)</option>
+            <option value="selesai">Selesai (Kasus Tuntas)</option>
+            <option value="ditolak">Ditolak (Bukti Tidak Valid)</option>
+          </select>
+          <textarea id="d-tanggapan-text" rows="3" placeholder="Tulis tanggapan resmi atau alasan penolakan..." class="w-full border border-line bg-bg rounded-lg p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+          <button id="btn-save-tanggapan" class="w-full py-2.5 bg-primary text-on text-xs font-semibold rounded-lg">Simpan Tanggapan & Status</button>
+        </div>
+      </div>
+
+      <div class="bg-surface border border-line rounded-xl p-5 space-y-3">
+        <h3 class="font-head font-bold text-sm">Tindak Lanjut Resmi Guru BK</h3>
+        <p class="text-xs text-muted">Dicatat ke tabel <code>tb_tindak_lanjut</code> sebagai arsip penanganan sekolah.</p>
+        <div class="space-y-2.5">
+          <div>
+            <label class="text-xs font-semibold block mb-1">Jenis Tindakan</label>
+            <select id="tindak-jenis" class="w-full border border-line bg-bg rounded-lg px-3 py-2 text-xs">
+              <option>Konseling</option>
+              <option>Mediasi</option>
+              <option>Panggilan Orang Tua</option>
+              <option>Pembinaan</option>
+              <option>Sanksi</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold block mb-1">Tanggal Pelaksanaan</label>
+            <input id="tindak-tgl" type="date" value="2026-12-06" class="w-full border border-line bg-bg rounded-lg px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="text-xs font-semibold block mb-1">Hasil / Kesepakatan Pertemuan</label>
+            <textarea id="tindak-catatan" rows="3" placeholder="Tuliskan poin kesepakatan atau rencana tindak lanjut..." class="w-full border border-line bg-bg rounded-lg p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+          </div>
+          <button id="btn-save-tindak" class="w-full py-2.5 bg-soft text-primary text-xs font-semibold rounded-lg hover:opacity-90">
+            <i class="fa-solid fa-plus mr-1"></i>Catat Tindak Lanjut
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+$(function () {
+  initStaffShell({ role: 'gurubk', activeMenu: 'laporan', pageTitle: 'Semua Laporan Masuk' });
+
+  const DATA = [
+    { id: 'LPR-004', lokasi: 'Lapangan Basket', kat: 'Fisik, Verbal', tgl: '05 Des 2026', korban: 'Andi Pratama (X RPL 1)', terlapor: 'Dimas Saputra (XI RPL 1)', bukti: 'foto-lapangan.jpg', status: 'diterima', label: 'Diterima', tone: 'warn', kronologi: 'Saya didorong saat bermain basket dan diejek di depan teman-teman kelas lain.', waliNote: 'Belum ada catatan wali kelas.' },
+    { id: 'LPR-003', lokasi: 'Kantin Sekolah', kat: 'Verbal, Pemalakan', tgl: '04 Des 2026', korban: 'Febri Pratama (X RPL 1)', terlapor: 'Dimas Saputra (XI RPL 1)', bukti: 'rekaman-suara.mp3', status: 'diproses', label: 'Diproses', tone: 'primary', kronologi: 'Uang jajan saya diminta paksa saat jam istirahat pertama di pojok kantin.', waliNote: 'Bapak Agus (Wali X RPL 1): Siswa terlihat cemas 2 hari terakhir.' },
+    { id: 'LPR-002', lokasi: 'Grup WhatsApp Kelas', kat: 'Siber', tgl: '01 Des 2026', korban: 'Eka Putri (XI RPL 1)', terlapor: 'Raka Pratama (XI RPL 1)', bukti: 'screenshot-chat.png', status: 'reopen', label: 'Reopen', tone: 'bad', kronologi: 'Ejekan kembali berlanjut di grup kelas setelah sebelumnya sempat selesai.', waliNote: 'Ibu Sari (Wali XI RPL 1): Mohon mediasi ulang dengan orang tua.' },
+    { id: 'LPR-001', lokasi: 'Koridor Lantai 2', kat: 'Sosial', tgl: '28 Nov 2026', korban: 'Budi Setiawan (X RPL 1)', terlapor: 'Anonim', bukti: 'catatan-saksi.pdf', status: 'selesai', label: 'Selesai', tone: 'ok', kronologi: 'Dikucilkan dari kerja kelompok selama satu minggu berturut-turut.', waliNote: 'Bapak Agus (Wali X RPL 1): Kondisi kelas sudah kondusif kembali.' }
+  ];
+
+  let filterStatus = 'semua', q = '';
+  const FILTERS = [['semua', 'Semua'], ['diterima', 'Diterima'], ['diproses', 'Diproses'], ['reopen', 'Reopen'], ['selesai', 'Selesai']];
+
+  function renderFilters() {
+    $('#filters').html(FILTERS.map(([k, lbl]) => {
+      const on = filterStatus === k;
+      return `<button data-f="${k}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${on ? 'bg-primary text-on border-primary' : 'bg-bg text-muted border-line hover:text-text'}">${lbl}</button>`;
+    }).join(''));
+  }
+
+  function renderRows() {
+    const list = DATA.filter(d => (filterStatus === 'semua' || d.status === filterStatus) &&
+      (!q || (d.id + d.lokasi + d.korban + d.kat).toLowerCase().includes(q)));
+    if (!list.length) {
+      $('#rows').html('<div class="p-8 text-center text-xs text-muted">Tidak ada laporan yang sesuai dengan filter.</div>');
+      return;
+    }
+    $('#rows').html(list.map(d => `
+      <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0 space-y-0.5">
+          <p class="text-sm font-semibold">#${d.id} • ${d.lokasi} (${d.kat})</p>
+          <p class="text-xs text-muted">${d.korban} • ${d.tgl}</p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          ${badgeHtml(d.label, d.tone)}
+          <button data-id="${d.id}" class="btn-detail text-xs font-semibold px-3 py-1.5 border border-line rounded-lg hover:border-primary">Detail →</button>
+        </div>
+      </div>
+    `).join(''));
+  }
+
+  function openDetail(id) {
+    const d = DATA.find(x => x.id === id);
+    if (!d) return;
+    $('#d-meta').text(`#${d.id} • ${d.tgl} • ${d.lokasi}`);
+    $('#d-title').text(`${d.kat}`);
+    $('#d-badge').html(badgeHtml(d.label, d.tone));
+    $('#d-korban').text(d.korban);
+    $('#d-terlapor').text(d.terlapor);
+    $('#d-bukti').text(d.bukti);
+    $('#d-kronologi').text(`"${d.kronologi}"`);
+    $('#d-notes').html(`<div class="p-3 bg-bg border border-line rounded-lg">${d.waliNote}</div>`);
+    $('#d-status-select').val(d.status === 'reopen' ? 'diproses' : d.status);
+    $('#view-list').addClass('hidden');
+    $('#view-detail').removeClass('hidden');
+  }
+
+  $('#filters').on('click', 'button', function () {
+    filterStatus = $(this).data('f');
+    renderFilters(); renderRows();
+  });
+  $('#cari').on('input', function () { q = $(this).val().toLowerCase().trim(); renderRows(); });
+  $('#rows').on('click', '.btn-detail', function () { openDetail($(this).data('id')); });
+  $('#btn-back').on('click', () => { $('#view-detail').addClass('hidden'); $('#view-list').removeClass('hidden'); });
+  $('#btn-bap').on('click', () => showToast('Simulasi: Berita Acara Kasus (BAP) PDF diunduh.'));
+  $('#btn-export-rekap').on('click', () => showToast('Simulasi: Rekap laporan diekspor ke Excel/PDF.'));
+  $('#btn-save-tanggapan').on('click', () => showToast('Tanggapan & pembaruan status berhasil disimpan.'));
+  $('#btn-save-tindak').on('click', () => {
+    const jenis = $('#tindak-jenis').val();
+    showToast(`Tindak lanjut "${jenis}" berhasil dicatat.`);
+    $('#tindak-catatan').val('');
+  });
+
+  renderFilters();
+  renderRows();
+});
+</script>
+</body>
+</html>

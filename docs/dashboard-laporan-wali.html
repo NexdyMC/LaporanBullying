@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Kelas Guru Wali - LaporBullying</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap">
+<script src="staff-ui.js"></script>
+</head>
+<body class="bg-bg text-text font-body min-h-screen">
+
+<div id="page-content" class="hidden space-y-6">
+  <!-- VIEW DAFTAR -->
+  <section id="view-list" class="bg-surface border border-line rounded-xl p-5 space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h2 class="font-head font-bold text-base">Laporan Siswa Kelas X RPL 1</h2>
+        <p class="text-xs text-muted">Pantau perkembangan penanganan Guru BK dan tambahkan catatan observasi kelas.</p>
+      </div>
+      <input id="cari" type="text" placeholder="Cari siswa atau lokasi..." class="border border-line bg-bg rounded-lg px-3 py-2 text-xs w-full sm:w-56 focus:outline-none focus:ring-2 focus:ring-primary">
+    </div>
+    <div id="rows" class="divide-y divide-line border border-line rounded-lg"></div>
+  </section>
+
+  <!-- VIEW DETAIL OBSERVASI WALI -->
+  <section id="view-detail" class="hidden space-y-5">
+    <div class="flex items-center justify-between gap-3">
+      <button id="btn-back" class="px-3.5 py-2 text-xs font-semibold bg-surface border border-line rounded-lg hover:border-primary">
+        <i class="fa-solid fa-arrow-left mr-1.5"></i>Kembali ke Daftar
+      </button>
+      <span class="text-xs text-muted"><i class="fa-solid fa-eye mr-1"></i>Mode Observasi Wali Kelas</span>
+    </div>
+
+    <div class="bg-surface border border-line rounded-xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
+        <div>
+          <span id="d-meta" class="text-xs text-muted font-semibold"></span>
+          <h2 id="d-title" class="font-head font-bold text-lg"></h2>
+        </div>
+        <div id="d-badge"></div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3 bg-bg rounded-lg border border-line"><span class="text-muted block mb-0.5">Siswa Terkait (Korban)</span><strong id="d-korban"></strong></div>
+        <div class="p-3 bg-bg rounded-lg border border-line"><span class="text-muted block mb-0.5">Terlapor</span><strong id="d-terlapor"></strong></div>
+      </div>
+      <div>
+        <span class="text-xs font-semibold text-muted block mb-1">Kronologi Kejadian</span>
+        <p id="d-kronologi" class="text-sm bg-bg border border-line rounded-lg p-3.5"></p>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="bg-surface border border-line rounded-xl p-5 space-y-3">
+        <h3 class="font-head font-bold text-sm">Catatan Observasi Wali Kelas</h3>
+        <p class="text-xs text-muted">Catatan Anda akan langsung tampil di dashboard Guru BK sebagai bahan pertimbangan.</p>
+        <textarea id="wali-note" rows="4" placeholder="Tulis hasil pengamatan sikap siswa di kelas, interaksi teman sebaya, atau info pendukung..." class="w-full border border-line bg-bg rounded-lg p-3 text-xs focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+        <button id="btn-save-note" class="w-full py-2.5 bg-primary text-on text-xs font-semibold rounded-lg">Kirim Catatan ke Guru BK</button>
+      </div>
+
+      <div class="bg-surface border border-line rounded-xl p-5 space-y-3">
+        <h3 class="font-head font-bold text-sm">Progres Penanganan Guru BK</h3>
+        <p class="text-xs text-muted">Status dan tindakan resmi dikelola oleh Guru BK.</p>
+        <div id="d-bk-progress" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+$(function () {
+  initStaffShell({ role: 'wali', activeMenu: 'laporan', pageTitle: 'Laporan Kelas Saya (X RPL 1)' });
+
+  const DATA = [
+    { id: 'LPR-004', lokasi: 'Lapangan Basket', kat: 'Fisik, Verbal', tgl: '05 Des 2026', korban: 'Andi Pratama', terlapor: 'Dimas Saputra (XI RPL 1)', status: 'Perlu Catatan', tone: 'warn', kronologi: 'Saya didorong saat bermain basket dan diejek di depan teman-teman kelas lain.', bkLog: 'Laporan baru masuk, menunggu peninjauan Guru BK dan catatan wali kelas.' },
+    { id: 'LPR-003', lokasi: 'Kantin Sekolah', kat: 'Verbal, Pemalakan', tgl: '04 Des 2026', korban: 'Febri Pratama', terlapor: 'Dimas Saputra (XI RPL 1)', status: 'Diproses BK', tone: 'primary', kronologi: 'Uang jajan saya diminta paksa saat jam istirahat pertama di pojok kantin.', bkLog: 'Guru BK (Ibu Ratna Dewi): Sedang dijadwalkan mediasi & konseling korban.' },
+    { id: 'LPR-001', lokasi: 'Koridor Lantai 2', kat: 'Sosial', tgl: '28 Nov 2026', korban: 'Budi Setiawan', terlapor: 'Anonim', status: 'Selesai', tone: 'ok', kronologi: 'Dikucilkan dari kerja kelompok selama satu minggu berturut-turut.', bkLog: 'Guru BK: Pembinaan kelas selesai dilakukan, kondisi sudah kondusif.' }
+  ];
+
+  let q = '';
+  function renderRows() {
+    const list = DATA.filter(d => !q || (d.id + d.lokasi + d.korban + d.kat).toLowerCase().includes(q));
+    $('#rows').html(list.map(d => `
+      <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0 space-y-0.5">
+          <p class="text-sm font-semibold">#${d.id} • ${d.lokasi} (${d.kat})</p>
+          <p class="text-xs text-muted">Korban: ${d.korban} • ${d.tgl}</p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          ${badgeHtml(d.status, d.tone)}
+          <button data-id="${d.id}" class="btn-detail text-xs font-semibold px-3 py-1.5 border border-line rounded-lg hover:border-primary">Buka Detail →</button>
+        </div>
+      </div>
+    `).join(''));
+  }
+
+  $('#rows').on('click', '.btn-detail', function () {
+    const d = DATA.find(x => x.id === $(this).data('id'));
+    if (!d) return;
+    $('#d-meta').text(`#${d.id} • ${d.tgl} • ${d.lokasi}`);
+    $('#d-title').text(d.kat);
+    $('#d-badge').html(badgeHtml(d.status, d.tone));
+    $('#d-korban').text(d.korban);
+    $('#d-terlapor').text(d.terlapor);
+    $('#d-kronologi').text(`"${d.kronologi}"`);
+    $('#d-bk-progress').html(`<div class="p-3 bg-bg border border-line rounded-lg">${d.bkLog}</div>`);
+    $('#view-list').addClass('hidden');
+    $('#view-detail').removeClass('hidden');
+  });
+
+  $('#btn-back').on('click', () => { $('#view-detail').addClass('hidden'); $('#view-list').removeClass('hidden'); });
+  $('#cari').on('input', function () { q = $(this).val().toLowerCase().trim(); renderRows(); });
+  $('#btn-save-note').on('click', () => {
+    if (!$('#wali-note').val().trim()) { showToast('Tulis catatan observasi terlebih dahulu.', 'warn'); return; }
+    showToast('Catatan observasi tersimpan dan disinkronkan ke Guru BK.');
+    $('#wali-note').val('');
+  });
+
+  renderRows();
+});
+</script>
+</body>
+</html>

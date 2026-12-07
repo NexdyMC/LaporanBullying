@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wireframe Riwayat & Detail Laporan Siswa - LaporBullying</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-100 text-neutral-800 min-h-screen font-sans">
+
+  <!-- Navbar (Sama dengan Home Siswa) -->
+  <header class="bg-neutral-200 border-b border-neutral-300">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-neutral-400"></div>
+        <span class="font-bold text-lg tracking-tight">LaporBullying</span>
+      </div>
+      <nav class="hidden sm:flex items-center gap-7 text-sm font-medium">
+        <a href="wireframe-home-siswa.html" class="text-neutral-600 hover:underline">Home</a>
+        <a href="wireframe-laporan.html" class="text-neutral-600 hover:underline">Laporan</a>
+        <a href="#" class="font-semibold underline underline-offset-4">Riwayat</a>
+      </nav>
+      <a href="wireframe-profil.html" class="flex items-center gap-3 text-sm font-medium hover:underline">
+        <span>Febri Pratama</span>
+        <div class="w-8 h-8 rounded-full bg-neutral-400"></div>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 py-8 space-y-6">
+
+    <!-- PANEL 1: DAFTAR RIWAYAT LAPORAN -->
+    <section id="view-list" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold">Riwayat Laporan Saya</h1>
+          <p class="text-xs text-neutral-500 mt-1">Pantau status penanganan dan catatan tanggapan dari Wali Kelas & Guru BK.</p>
+        </div>
+        <a href="wireframe-form-laporan.html" class="px-4 py-2.5 bg-neutral-800 text-white text-xs font-semibold rounded-lg text-center">
+          + Buat Laporan Baru
+        </a>
+      </div>
+
+      <!-- Filter Status -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="filterList('all', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-lg border-2 border-neutral-800 bg-neutral-800 text-white">Semua</button>
+        <button onclick="filterList('diterima', this)" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg border-2 border-neutral-300 bg-white">Diterima</button>
+        <button onclick="filterList('diproses', this)" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg border-2 border-neutral-300 bg-white">Diproses</button>
+        <button onclick="filterList('selesai', this)" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg border-2 border-neutral-300 bg-white">Selesai</button>
+        <button onclick="filterList('ditolak', this)" class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg border-2 border-neutral-300 bg-white">Ditolak</button>
+      </div>
+
+      <!-- List Laporan -->
+      <div class="space-y-4">
+
+        <!-- Item 1: Diproses -->
+        <div data-status="diproses" class="report-card bg-white border-2 border-neutral-300 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold">#LPR-003</span>
+              <span class="text-xs px-2 py-0.5 bg-neutral-200 border border-neutral-300 rounded font-semibold">Diproses</span>
+              <span class="text-xs text-neutral-500">• 28 Nov 2026</span>
+            </div>
+            <h3 class="font-bold text-sm">Kantin Sekolah — Verbal, Pemalakan</h3>
+            <p class="text-xs text-neutral-600">Terlapor: Dimas Saputra (XI RPL 1) • Peran: Korban</p>
+          </div>
+          <button onclick="openDetail('diproses')" class="px-4 py-2 text-xs font-semibold border-2 border-neutral-300 hover:border-neutral-800 rounded-lg shrink-0">
+            Lihat Detail →
+          </button>
+        </div>
+
+        <!-- Item 2: Selesai -->
+        <div data-status="selesai" class="report-card bg-white border-2 border-neutral-300 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold">#LPR-002</span>
+              <span class="text-xs px-2 py-0.5 bg-neutral-800 text-white rounded font-semibold">Selesai</span>
+              <span class="text-xs text-neutral-500">• 20 Nov 2026</span>
+            </div>
+            <h3 class="font-bold text-sm">Koridor Lantai 2 — Sosial / Pengucilan</h3>
+            <p class="text-xs text-neutral-600">Terlapor: Budi Setiawan (X RPL 1) • Peran: Saksi</p>
+          </div>
+          <button onclick="openDetail('selesai')" class="px-4 py-2 text-xs font-semibold border-2 border-neutral-300 hover:border-neutral-800 rounded-lg shrink-0">
+            Lihat Detail →
+          </button>
+        </div>
+
+        <!-- Item 3: Ditolak -->
+        <div data-status="ditolak" class="report-card bg-white border-2 border-neutral-300 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold">#LPR-001</span>
+              <span class="text-xs px-2 py-0.5 bg-neutral-200 border border-neutral-400 rounded font-semibold">Ditolak</span>
+              <span class="text-xs text-neutral-500">• 15 Nov 2026</span>
+            </div>
+            <h3 class="font-bold text-sm">Parkiran Sekolah — Verbal</h3>
+            <p class="text-xs text-neutral-600">Terlapor: Eka Putri (XI RPL 1) • Peran: Saksi</p>
+          </div>
+          <button onclick="openDetail('ditolak')" class="px-4 py-2 text-xs font-semibold border-2 border-neutral-300 hover:border-neutral-800 rounded-lg shrink-0">
+            Lihat Detail →
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PANEL 2: DETAIL LAPORAN -->
+    <section id="view-detail" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="backToList()" class="px-4 py-2 text-xs font-semibold bg-white border-2 border-neutral-300 hover:border-neutral-800 rounded-lg">
+          ← Kembali ke Daftar Riwayat
+        </button>
+        <span id="detail-badge" class="text-xs font-bold px-3 py-1 bg-neutral-200 border border-neutral-300 rounded-lg">Status: Diproses</span>
+      </div>
+
+      <!-- Stepper Progress -->
+      <div class="bg-white border-2 border-neutral-300 rounded-lg p-6">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-4">Progres Penanganan</h2>
+        <div class="grid grid-cols-4 gap-2 text-center text-xs">
+          <div class="space-y-1">
+            <div class="w-7 h-7 rounded-full bg-neutral-800 text-white font-bold flex items-center justify-center mx-auto">1</div>
+            <p class="font-semibold">Diterima</p>
+          </div>
+          <div class="space-y-1">
+            <div id="step-2" class="w-7 h-7 rounded-full bg-neutral-800 text-white font-bold flex items-center justify-center mx-auto">2</div>
+            <p class="font-semibold">Diverifikasi</p>
+          </div>
+          <div class="space-y-1">
+            <div id="step-3" class="w-7 h-7 rounded-full bg-neutral-800 text-white font-bold flex items-center justify-center mx-auto">3</div>
+            <p class="font-semibold">Diproses</p>
+          </div>
+          <div class="space-y-1">
+            <div id="step-4" class="w-7 h-7 rounded-full bg-neutral-200 text-neutral-600 font-bold flex items-center justify-center mx-auto">4</div>
+            <p class="font-semibold">Selesai</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail Data Laporan -->
+      <div class="bg-white border-2 border-neutral-300 rounded-lg p-6 space-y-4">
+        <div class="border-b border-neutral-200 pb-3 flex items-center justify-between">
+          <h2 id="detail-title" class="text-lg font-bold">#LPR-003 — Kantin Sekolah</h2>
+          <span class="text-xs text-neutral-500">28 Nov 2026</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div><span class="text-neutral-500 block">Korban:</span><strong>Febri Pratama (X RPL 1)</strong></div>
+          <div><span class="text-neutral-500 block">Terlapor / Pelaku:</span><strong>Dimas Saputra (XI RPL 1)</strong></div>
+          <div><span class="text-neutral-500 block">Kategori:</span><strong>Verbal, Pemalakan</strong></div>
+          <div><span class="text-neutral-500 block">Bukti Terlampir:</span><strong>foto-bukti-01.jpg</strong></div>
+        </div>
+        <div class="pt-2">
+          <span class="text-xs text-neutral-500 block mb-1">Kronologi Kejadian:</span>
+          <p class="text-sm bg-neutral-50 border border-neutral-200 rounded p-3">
+            Uang jajan saya diminta paksa saat jam istirahat di kantin sekolah.
+          </p>
+        </div>
+      </div>
+
+      <!-- Riwayat Tanggapan Wali Kelas & Guru BK -->
+      <div class="bg-white border-2 border-neutral-300 rounded-lg p-6 space-y-3">
+        <h2 class="text-sm font-bold">Catatan Tanggapan (Wali Kelas & Guru BK)</h2>
+        <div class="space-y-2 text-xs">
+          <div class="p-3 bg-neutral-50 border border-neutral-200 rounded">
+            <div class="font-semibold">Bapak Agus Santoso (Wali Kelas) • <span class="text-neutral-500">Diverifikasi</span></div>
+            <p class="text-neutral-600 mt-1">Laporan sesuai dengan kejadian di jam istirahat, diteruskan ke Guru BK.</p>
+          </div>
+          <div class="p-3 bg-neutral-50 border border-neutral-200 rounded">
+            <div class="font-semibold">Ibu Ratna Dewi (Guru BK) • <span class="text-neutral-500">Diproses</span></div>
+            <p id="detail-bk-note" class="text-neutral-600 mt-1">Korban dan terlapor sudah dijadwalkan untuk sesi konseling & mediasi.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kotak Evaluasi Keamanan (Muncul Khusus Jika Status = Selesai) -->
+      <div id="eval-box" class="hidden bg-white border-2 border-neutral-800 rounded-lg p-6 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">Evaluasi Keamanan Pasca-Kasus</h2>
+          <p class="text-xs text-neutral-600 mt-1">Kasus ini telah ditandai <strong>Selesai</strong> oleh Guru BK. Apakah kondisi kamu saat ini sudah aman dan kondusif?</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="confirmSafe()" class="px-4 py-2 text-xs font-semibold bg-neutral-800 text-white rounded-lg">
+            ✓ Ya, Sudah Aman
+          </button>
+          <button onclick="toggleReopen()" class="px-4 py-2 text-xs font-semibold border-2 border-neutral-300 hover:border-neutral-800 rounded-lg">
+            ! Belum Aman / Terulang Lagi (Reopen)
+          </button>
+        </div>
+        <div id="reopen-form" class="hidden pt-3 border-t border-neutral-200 space-y-3">
+          <textarea rows="3" placeholder="Jelaskan singkat mengapa kejadian terulang..." class="w-full border-2 border-neutral-300 rounded-lg p-3 text-xs"></textarea>
+          <button onclick="submitReopen()" class="px-4 py-2 text-xs font-semibold bg-neutral-800 text-white rounded-lg">
+            Kirim & Buka Kembali Kasus
+          </button>
+        </div>
+        <p id="eval-msg" class="hidden text-xs font-semibold bg-neutral-100 border border-neutral-300 p-3 rounded"></p>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+  function filterList(status, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.className = 'filter-btn px-3 py-1.5 text-xs font-medium rounded-lg border-2 border-neutral-300 bg-white';
+    });
+    btn.className = 'filter-btn px-3 py-1.5 text-xs font-semibold rounded-lg border-2 border-neutral-800 bg-neutral-800 text-white';
+
+    document.querySelectorAll('.report-card').forEach(card => {
+      card.classList.toggle('hidden', status !== 'all' && card.dataset.status !== status);
+    });
+  }
+
+  function openDetail(status) {
+    document.getElementById('view-list').classList.add('hidden');
+    document.getElementById('view-detail').classList.remove('hidden');
+    document.getElementById('eval-box').classList.toggle('hidden', status !== 'selesai');
+    document.getElementById('reopen-form').classList.add('hidden');
+    document.getElementById('eval-msg').classList.add('hidden');
+
+    const badge = document.getElementById('detail-badge');
+    const s4 = document.getElementById('step-4');
+    if (status === 'selesai') {
+      badge.textContent = 'Status: Selesai';
+      s4.className = 'w-7 h-7 rounded-full bg-neutral-800 text-white font-bold flex items-center justify-center mx-auto';
+    } else if (status === 'ditolak') {
+      badge.textContent = 'Status: Ditolak';
+      s4.className = 'w-7 h-7 rounded-full bg-neutral-200 text-neutral-600 font-bold flex items-center justify-center mx-auto';
+    } else {
+      badge.textContent = 'Status: Diproses';
+      s4.className = 'w-7 h-7 rounded-full bg-neutral-200 text-neutral-600 font-bold flex items-center justify-center mx-auto';
+    }
+  }
+
+  function backToList() {
+    document.getElementById('view-detail').classList.add('hidden');
+    document.getElementById('view-list').classList.remove('hidden');
+  }
+
+  function confirmSafe() {
+    const msg = document.getElementById('eval-msg');
+    msg.textContent = 'Terima kasih! Status laporan telah dikonfirmasi aman dan diarsipkan.';
+    msg.classList.remove('hidden');
+    document.getElementById('reopen-form').classList.add('hidden');
+  }
+
+  function toggleReopen() {
+    document.getElementById('reopen-form').classList.toggle('hidden');
+  }
+
+  function submitReopen() {
+    const msg = document.getElementById('eval-msg');
+    msg.textContent = 'Kasus berhasil dibuka kembali (Reopened) dan dikirim sebagai prioritas ke Guru BK.';
+    msg.classList.remove('hidden');
+    document.getElementById('reopen-form').classList.add('hidden');
+  }
+</script>
+
+</body>
+</html>

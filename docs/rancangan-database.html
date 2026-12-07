@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rancangan Database Laporan Bullying</title>
+<style>
+:root{--ink:#16231e;--muted:#5b6b64;--line:#c9d4cf;--head:#17392f;--soft:#eef3f0;--paper:#fbfcfb;--pk:#9a6b00;--fk:#1f5fa8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:980px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:2rem;margin:0 0 4px;color:var(--head)}
+h2{font-size:1.35rem;margin:48px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--head);color:var(--head)}
+h3{font-size:1.1rem;margin:0;padding:10px 14px;background:var(--head);color:#fff;font-family:Consolas,Menlo,monospace;border-radius:6px 6px 0 0}
+p{margin:6px 0}.sub{color:var(--muted)}
+.meta{margin:14px 0 0;padding:12px 14px;background:var(--soft);border-left:4px solid var(--head)}
+.wrap{overflow-x:auto;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font:14px/1.45 system-ui,Segoe UI,sans-serif;min-width:640px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+td.k{font-family:Consolas,Menlo,monospace;font-weight:600}
+.PK{color:var(--pk);font-weight:700}.FK{color:var(--fk);font-weight:700}
+.desc{margin:0;padding:8px 14px;border:1px solid var(--line);border-bottom:0;font:14px/1.5 system-ui,sans-serif;background:#fff}
+.tbl{margin-top:26px}
+ul{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+span[contenteditable]{border-bottom:1px dotted var(--muted);padding:0 6px;min-width:120px;display:inline-block}
+@media print{body{font-size:12px}main{padding:0}.tbl{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Rancangan Database Laporan Bullying</h1>
+<p class="sub">Aplikasi pelaporan perundungan (bullying) sekolah</p>
+<p class="meta">Nama: <span contenteditable>isi nama</span> Kelas: <span contenteditable>isi kelas</span> Mapel: <span contenteditable>isi mapel</span></p>
+
+<h2>1. Deskripsi Singkat</h2>
+<p>Laporan Bullying adalah aplikasi web untuk melaporkan kejadian perundungan di sekolah. Siswa membuat laporan beserta bukti, guru BK menanggapi dan menindaklanjuti, dan admin mengelola data pengguna, kelas, dan kategori. Database dirancang untuk MySQL dan diimplementasikan dengan migration Laravel.</p>
+
+<h2>2. Daftar Tabel</h2>
+<div class="wrap"><table id="daftar"></table></div>
+
+<h2>3. Kamus Data</h2>
+<p class="sub">Key: <span class="PK">PK</span> primary key, <span class="FK">FK</span> foreign key, UQ unique, IDX index. Kolom tanpa panjang berarti panjang ditentukan tipe datanya.</p>
+<div id="kamus"></div>
+
+<h2>4. Relasi Antar Tabel</h2>
+<div class="wrap"><table id="relasi"></table></div>
+
+<h2>5. Nilai yang Diizinkan</h2>
+<div class="wrap"><table id="nilai"></table></div>
+
+<h2>6. Catatan Rancangan</h2>
+<ul>
+<li>Di ERD, tipe <b>int</b> ditulis umum. Di Laravel, <code>id()</code> dan <code>foreignId()</code> menghasilkan <b>bigint unsigned</b>.</li>
+<li>Relasi <b>tb_users dan tb_kelas</b> saling menunjuk. FK <code>kelas_id</code> ditambahkan lewat migration terpisah setelah <code>tb_kelas</code> dibuat.</li>
+<li>Kolom <code>pelapor_id</code> boleh kosong agar pelapor bisa anonim.</li>
+<li><b>tb_laporan_kategori</b> dan <b>tb_laporan_terlapor</b> adalah tabel pivot dengan composite primary key, jadi tidak punya kolom <code>id</code>.</li>
+<li>Kolom <code>created_at</code> dan <code>updated_at</code> diisi otomatis oleh Laravel (<code>timestamps()</code>).</li>
+<li>Tabel bawaan Laravel (<code>sessions</code>, <code>password_reset_tokens</code>) tidak masuk ERD dan tidak dibahas di sini.</li>
+</ul>
+</main>
+<script>
+const TS=["created_at","timestamp","-","Ya","-","Diisi otomatis saat data dibuat"],US=["updated_at","timestamp","-","Ya","-","Diisi otomatis saat data diubah"];
+const T=[
+{n:"tb_kelas",f:"Menyimpan data kelas beserta wali kelasnya.",c:[
+["id","bigint unsigned","-","Tidak","PK","ID kelas, auto increment"],
+["nama_kelas","varchar","255","Tidak","IDX","Nama kelas, contoh: XI RPL 1"],
+["wali_kelas_id","bigint unsigned","-","Ya","FK","Mengacu ke tb_users.id. Hapus: SET NULL"],TS,US]},
+{n:"tb_users",f:"Menyimpan akun semua pengguna: admin, guru BK, guru, dan siswa.",c:[
+["id","bigint unsigned","-","Tidak","PK","ID pengguna, auto increment"],
+["name","varchar","255","Tidak","-","Nama lengkap"],
+["email","varchar","255","Tidak","UQ","Email untuk login"],
+["email_verified_at","timestamp","-","Ya","-","Waktu email diverifikasi"],
+["no_telepon","varchar","20","Ya","-","Nomor telepon"],
+["password","varchar","255","Tidak","-","Password ter-hash"],
+["role","varchar","20","Tidak","-","Peran pengguna. Default: siswa"],
+["nomor_induk","varchar","30","Ya","UQ","NIS (siswa) atau NIP (guru)"],
+["kelas_id","bigint unsigned","-","Ya","FK","Mengacu ke tb_kelas.id. Hapus: SET NULL"],
+["remember_token","varchar","100","Ya","-","Token fitur ingat saya"],TS,US]},
+{n:"tb_kategori",f:"Daftar jenis perundungan yang bisa dipilih pada laporan.",c:[
+["id","bigint unsigned","-","Tidak","PK","ID kategori, auto increment"],
+["nama","varchar","100","Tidak","UQ","Nama kategori, contoh: Verbal, Fisik, Siber"],TS,US]},
+{n:"tb_laporan",f:"Inti data laporan perundungan: siapa melapor, siapa korban, kapan, dan di mana.",c:[
+["id","bigint unsigned","-","Tidak","PK","ID laporan, auto increment"],
+["pelapor_id","bigint unsigned","-","Ya","FK","Mengacu ke tb_users.id. Kosong jika anonim. Hapus: SET NULL"],
+["korban_id","bigint unsigned","-","Tidak","FK","Mengacu ke tb_users.id. Hapus: RESTRICT"],
+["peran_pelapor","varchar","20","Tidak","-","Posisi pelapor terhadap kejadian"],
+["tanggal_kejadian","date","-","Tidak","-","Tanggal kejadian"],
+["lokasi_kejadian","varchar","255","Tidak","-","Tempat kejadian"],
+["deskripsi","text","-","Tidak","-","Kronologi kejadian"],
+["status","varchar","20","Tidak","IDX","Status penanganan. Default: diterima"],TS,US]},
+{n:"tb_laporan_kategori",f:"Tabel pivot: satu laporan bisa punya banyak kategori, satu kategori dipakai banyak laporan.",c:[
+["laporan_id","bigint unsigned","-","Tidak","PK, FK","Mengacu ke tb_laporan.id. Hapus: CASCADE"],
+["kategori_id","bigint unsigned","-","Tidak","PK, FK","Mengacu ke tb_kategori.id. Hapus: RESTRICT"],TS,US]},
+{n:"tb_laporan_terlapor",f:"Tabel pivot: satu laporan bisa menyebut banyak terlapor, satu orang bisa dilaporkan di banyak laporan.",c:[
+["laporan_id","bigint unsigned","-","Tidak","PK, FK","Mengacu ke tb_laporan.id. Hapus: CASCADE"],
+["terlapor_id","bigint unsigned","-","Tidak","PK, FK","Mengacu ke tb_users.id. Hapus: RESTRICT"],TS,US]},
+{n:"tb_bukti_laporan",f:"Menyimpan bukti pendukung laporan (foto, video, dokumen, audio).",c:[
+["id","bigint unsigned","-","Tidak","PK","ID bukti, auto increment"],
+["laporan_id","bigint unsigned","-","Tidak","FK","Mengacu ke tb_laporan.id. Hapus: CASCADE"],
+["tipe","varchar","20","Tidak","-","Jenis bukti"],
+["file_path","varchar","255","Tidak","-","Lokasi file di storage"],
+["diambil_pada","timestamp","-","Ya","-","Waktu bukti diambil"],TS,US]},
+{n:"tb_tanggapan",f:"Riwayat tahapan penanganan laporan oleh pengguna yang menangani.",c:[
+["id","bigint unsigned","-","Tidak","PK","ID tanggapan, auto increment"],
+["laporan_id","bigint unsigned","-","Tidak","FK","Mengacu ke tb_laporan.id. Hapus: CASCADE"],
+["user_id","bigint unsigned","-","Tidak","FK","Mengacu ke tb_users.id (penanggap). Hapus: RESTRICT"],
+["tahap","varchar","30","Tidak","-","Tahap penanganan"],
+["catatan","text","-","Ya","-","Catatan pada tahap tersebut"],TS,US]},
+{n:"tb_tindak_lanjut",f:"Tindakan khusus guru BK terhadap laporan.",c:[
+["id","bigint unsigned","-","Tidak","PK","ID tindak lanjut, auto increment"],
+["laporan_id","bigint unsigned","-","Tidak","FK","Mengacu ke tb_laporan.id. Hapus: CASCADE"],
+["guru_bk_id","bigint unsigned","-","Tidak","FK","Mengacu ke tb_users.id (guru BK). Hapus: RESTRICT"],
+["jenis","varchar","30","Tidak","-","Jenis tindakan"],
+["tanggal","date","-","Tidak","-","Tanggal tindakan dilakukan"],
+["catatan","text","-","Ya","-","Hasil atau catatan tindakan"],TS,US]}
+];
+const R=[
+["tb_kelas","tb_users","1 : N","tb_users.kelas_id","SET NULL"],
+["tb_users","tb_kelas","1 : N","tb_kelas.wali_kelas_id","SET NULL"],
+["tb_users","tb_laporan","1 : N","tb_laporan.pelapor_id","SET NULL"],
+["tb_users","tb_laporan","1 : N","tb_laporan.korban_id","RESTRICT"],
+["tb_laporan","tb_kategori","N : M","tb_laporan_kategori","CASCADE / RESTRICT"],
+["tb_laporan","tb_users (terlapor)","N : M","tb_laporan_terlapor","CASCADE / RESTRICT"],
+["tb_laporan","tb_bukti_laporan","1 : N","tb_bukti_laporan.laporan_id","CASCADE"],
+["tb_laporan","tb_tanggapan","1 : N","tb_tanggapan.laporan_id","CASCADE"],
+["tb_users","tb_tanggapan","1 : N","tb_tanggapan.user_id","RESTRICT"],
+["tb_laporan","tb_tindak_lanjut","1 : N","tb_tindak_lanjut.laporan_id","CASCADE"],
+["tb_users (guru BK)","tb_tindak_lanjut","1 : N","tb_tindak_lanjut.guru_bk_id","RESTRICT"]];
+const V=[
+["tb_users.role","admin, guru_bk, guru, siswa"],
+["tb_laporan.peran_pelapor","korban, saksi"],
+["tb_laporan.status","diterima, diverifikasi, diproses, selesai, ditolak"],
+["tb_bukti_laporan.tipe","foto, video, audio, dokumen"],
+["tb_tanggapan.tahap","diterima, diverifikasi, diproses, selesai"],
+["tb_tindak_lanjut.jenis","konseling, mediasi, panggilan_orang_tua, pembinaan, sanksi"]];
+const th=a=>"<tr>"+a.map(x=>"<th>"+x+"</th>").join("")+"</tr>";
+const td=a=>"<tr>"+a.map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+document.getElementById("daftar").innerHTML=th(["No","Nama tabel","Fungsi","Jumlah kolom"])+T.map((t,i)=>td([i+1,"<b>"+t.n+"</b>",t.f,t.c.length])).join("");
+document.getElementById("kamus").innerHTML=T.map((t,i)=>{
+const rows=t.c.map(c=>"<tr><td class='k'>"+c[0]+"</td><td>"+c[1]+"</td><td>"+c[2]+"</td><td>"+c[3]+"</td><td>"+c[4].replace(/PK|FK/g,m=>"<span class='"+m+"'>"+m+"</span>")+"</td><td>"+c[5]+"</td></tr>").join("");
+return "<section class='tbl'><h3>3."+(i+1)+" "+t.n+"</h3><p class='desc'>"+t.f+"</p><div class='wrap'><table>"+th(["Kolom","Tipe data","Panjang","Null","Key","Keterangan"])+rows+"</table></div></section>"}).join("");
+document.getElementById("relasi").innerHTML=th(["Tabel induk","Tabel anak","Kardinalitas","Foreign key","Saat induk dihapus"])+R.map(td).join("");
+document.getElementById("nilai").innerHTML=th(["Kolom","Nilai"])+V.map(td).join("");
+</script>
+</body>
+</html>

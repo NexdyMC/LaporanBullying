@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Siswa - LaporBullying</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<!-- Google Fonts: satu-satunya tautan di luar Tailwind/jQuery/Font Awesome, hanya untuk font Poppins dan Inter -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap">
+<script>
+// Semua warna disimpan di sini. Nama berdasarkan fungsi, bukan nama warna mentah.
+const TEMA = {
+  light: { bg: '#f3f8f7', surface: '#ffffff', line: '#d3e2de', text: '#12302c', muted: '#56706c', primary: '#0f766e', on: '#ffffff', soft: '#dcf0ec', ok: '#15803d', warn: '#b45309', bad: '#b91c1c' },
+  dark:  { bg: '#0b1615', surface: '#12221f', line: '#25413c', text: '#e6f3f0', muted: '#92b2ab', primary: '#2dd4bf', on: '#042f2a', soft: '#17342f', ok: '#4ade80', warn: '#fbbf24', bad: '#f87171' }
+};
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: Object.fromEntries(Object.keys(TEMA.light).map(k => [k, 'var(--c-' + k + ')'])),
+    fontFamily: { head: ['Poppins', 'sans-serif'], body: ['Inter', 'sans-serif'] },
+    keyframes: { wave: { '0%,100%': { transform: 'translateX(-3%)' }, '50%': { transform: 'translateX(3%)' } } },
+    animation: { wave: 'wave 14s ease-in-out infinite' }
+  } }
+};
+function setTema(m) {
+  const r = document.documentElement;
+  Object.entries(TEMA[m]).forEach(([k, v]) => r.style.setProperty('--c-' + k, v));
+  r.classList.toggle('dark', m === 'dark');
+  r.dataset.tema = m;
+}
+// Tema awal: pilihan tersimpan, jika belum ada ikuti pengaturan perangkat
+let tersimpan = null;
+try { tersimpan = localStorage.getItem('tema'); } catch (e) {}
+setTema(tersimpan || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+</script>
+</head>
+<body class="bg-bg bg-gradient-to-b from-soft via-bg via-45% to-bg text-text font-body min-h-screen">
+
+<!-- Navbar -->
+<header class="sticky top-0 z-20 bg-surface border-b border-line">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <a href="#" class="flex items-center gap-2.5">
+      <span class="w-8 h-8 rounded-full bg-primary text-on flex items-center justify-center"><i class="fa-solid fa-shield-heart text-sm"></i></span>
+      <span class="font-head font-bold text-lg">LaporBullying</span>
+    </a>
+    <nav id="nav-desktop" class="hidden sm:flex items-center gap-7 text-sm font-medium"></nav>
+    <div class="flex items-center gap-2">
+      <button id="btn-tema" class="w-9 h-9 rounded-lg border border-line text-muted hover:text-text" aria-label="Ganti tema terang atau gelap"><i class="fa-solid fa-moon"></i></button>
+      <a href="wireframe-profil.html" class="hidden sm:flex items-center gap-2.5 text-sm font-medium">
+        <span>Febri Pratama</span>
+        <span class="w-8 h-8 rounded-full bg-soft text-primary text-xs font-bold flex items-center justify-center">FP</span>
+      </a>
+      <button id="btn-menu" class="sm:hidden w-9 h-9 rounded-lg border border-line" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-mobile"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </div>
+  <nav id="nav-mobile" class="hidden sm:hidden border-t border-line px-4 py-2 text-sm font-medium"></nav>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+  <!-- Banner bergradient dengan ombak -->
+  <section class="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-soft to-surface">
+    <div class="relative z-[1] px-6 pt-8 pb-20 sm:pb-24 max-w-xl">
+      <h1 class="font-head text-2xl sm:text-3xl font-extrabold mb-2">Kamu tidak sendirian.</h1>
+      <p class="text-sm sm:text-base">Ceritakan yang kamu alami atau lihat. Pihak sekolah akan membantu menanganinya.</p>
+    </div>
+    <svg class="absolute bottom-0 left-0 w-[120%] -ml-[10%] h-14 sm:h-20 animate-wave motion-reduce:animate-none" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="fill-primary" fill-opacity=".18" d="M0,60 C240,110 480,10 720,50 C960,90 1200,20 1440,60 L1440,120 L0,120Z"/>
+      <path class="fill-surface" d="M0,85 C240,40 480,120 720,80 C960,40 1200,110 1440,75 L1440,120 L0,120Z"/>
+    </svg>
+  </section>
+
+  <!-- Dua kartu utama -->
+  <section class="grid md:grid-cols-2 gap-4">
+    <div class="bg-surface border border-line rounded-xl p-5 flex flex-col justify-between gap-5">
+      <div>
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-soft text-primary px-2.5 py-1 rounded-md mb-3">Aksi Cepat</span>
+        <h2 class="font-head text-xl font-bold mb-1.5">Halo, Febri!</h2>
+        <p class="text-sm text-muted">Apakah kamu mengalami atau melihat tindakan perundungan? Identitasmu hanya dilihat pihak yang menangani laporanmu.</p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <a href="wireframe-laporan.html" class="px-4 py-2.5 bg-primary text-on text-sm font-semibold rounded-lg"><i class="fa-solid fa-plus mr-1.5"></i>Ya, Laporkan Sekarang</a>
+        <button class="px-4 py-2.5 bg-soft text-primary text-sm font-semibold rounded-lg">Pelajari Cara Kerja</button>
+      </div>
+    </div>
+
+    <div class="bg-surface border border-line rounded-xl p-5 flex flex-col justify-between gap-5">
+      <div>
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-bad px-2.5 py-1 rounded-md mb-3" style="background:color-mix(in srgb,var(--c-bad) 14%,transparent)">Darurat / SOS</span>
+        <h2 class="font-head text-xl font-bold mb-1.5">Butuh Bantuan Segera?</h2>
+        <p class="text-sm text-muted">Jika situasi mendesak, langsung hubungi Guru BK piket hari ini melalui WhatsApp atau panggilan.</p>
+        <!-- TODO: tambahkan kontak bantuan untuk di luar jam sekolah (cek nomor resmi terbaru sebelum dipasang) -->
+      </div>
+      <div class="flex items-center justify-between gap-3 pt-4 border-t border-line">
+        <div class="text-xs text-muted"><p class="font-semibold text-text">BK Piket: Ibu Ratna Dewi</p><p>Aktif: 07.00 - 15.00 WIB</p></div>
+        <a href="#" class="px-4 py-2.5 text-sm font-semibold rounded-lg border-2 border-bad text-bad shrink-0"><i class="fa-solid fa-phone mr-1.5"></i>Hubungi SOS</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Riwayat laporan terakhir -->
+  <section class="bg-surface border border-line rounded-xl p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-head text-lg font-bold">Riwayat Laporan Terakhir</h2>
+      <a href="wireframe-riwayat-siswa.html" class="text-sm font-semibold text-primary">Lihat Semua <i class="fa-solid fa-arrow-right ml-1"></i></a>
+    </div>
+    <div id="riwayat" class="divide-y divide-line border border-line rounded-lg"></div>
+  </section>
+
+</main>
+
+<script>
+$(function () {
+  // Menu navigasi: satu daftar dipakai untuk desktop dan HP
+  const NAV = [['Home', '#'], ['Laporan', 'wireframe-laporan.html'], ['Riwayat', 'wireframe-riwayat-siswa.html']];
+  const link = (n, h, i, mobile) => '<a href="' + h + '" class="' + (mobile ? 'block py-2.5 ' : '') +
+    (i === 0 ? 'text-primary font-semibold' + (mobile ? '' : ' underline underline-offset-4') : 'text-muted hover:text-text') + '">' + n + '</a>';
+  $('#nav-desktop').html(NAV.map(([n, h], i) => link(n, h, i)).join(''));
+  $('#nav-mobile').html(NAV.map(([n, h], i) => link(n, h, i, true)).join('') +
+    '<a href="wireframe-profil.html" class="block py-2.5 text-muted hover:text-text">Profil (Febri Pratama)</a>');
+
+  $('#btn-menu').on('click', function () {
+    const buka = $('#nav-mobile').toggleClass('hidden').is(':visible');
+    $(this).attr({ 'aria-expanded': buka, 'aria-label': buka ? 'Tutup menu' : 'Buka menu' })
+      .find('i').attr('class', 'fa-solid ' + (buka ? 'fa-xmark' : 'fa-bars'));
+  });
+
+  // Ganti tema dan ingat pilihan
+  const ikon = () => $('#btn-tema i').attr('class', 'fa-solid ' + (document.documentElement.dataset.tema === 'dark' ? 'fa-sun' : 'fa-moon'));
+  ikon();
+  $('#btn-tema').on('click', function () {
+    const m = document.documentElement.dataset.tema === 'dark' ? 'light' : 'dark';
+    setTema(m); ikon();
+    try { localStorage.setItem('tema', m); } catch (e) {}
+  });
+
+  // Empat status laporan sesuai ERD
+  const STATUS = { belum_ditanggapi: ['Belum ditanggapi', 'muted'], ditunggu: ['Ditunggu', 'warn'], diizinkan: ['Diizinkan', 'ok'], ditolak: ['Ditolak', 'bad'] };
+  // [kode, lokasi, kategori, tanggal kirim, peran, status]
+  const LAPORAN = [
+    ['LPR-001', 'Kantin Sekolah', 'Verbal, Pemalakan', '28 Nov 2026', 'Korban', 'ditunggu'],
+    ['LPR-002', 'Koridor Lantai 2', 'Sosial', '20 Nov 2026', 'Saksi', 'diizinkan']
+  ];
+
+  $('#riwayat').html(LAPORAN.length ? LAPORAN.map(([kode, lokasi, kat, tgl, peran, st]) => {
+    const [label, c] = STATUS[st];
+    return '<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+      '<div class="min-w-0"><p class="font-semibold text-sm">#' + kode + ' • ' + lokasi + ' (' + kat + ')</p>' +
+      '<p class="text-xs text-muted">Dikirim: ' + tgl + ' • Peran: ' + peran + '</p></div>' +
+      '<div class="flex items-center gap-3"><span class="text-xs font-semibold px-2.5 py-1 rounded-md" style="color:var(--c-' + c + ');background:color-mix(in srgb,var(--c-' + c + ') 14%,transparent)">' + label + '</span>' +
+      '<a href="#" class="text-xs font-semibold px-3 py-1.5 border border-line rounded-lg">Detail</a></div></div>';
+  }).join('') : '<div class="p-6 text-center text-sm text-muted"><i class="fa-regular fa-folder-open text-2xl mb-2 block"></i>Belum ada laporan. Kalau kamu butuh bantuan, kamu bisa mulai kapan saja.</div>');
+});
+</script>
+</body>
+</html>

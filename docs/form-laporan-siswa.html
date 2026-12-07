@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buat Laporan - LaporBullying</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<!-- Google Fonts: satu-satunya tautan di luar Tailwind/jQuery/Font Awesome, hanya untuk font Poppins dan Inter -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap">
+<script>
+// Semua warna disimpan di sini. Nama berdasarkan fungsi, bukan nama warna mentah.
+const TEMA = {
+  light: { bg: '#f3f8f7', surface: '#ffffff', line: '#d3e2de', text: '#12302c', muted: '#56706c', primary: '#0f766e', on: '#ffffff', soft: '#dcf0ec', ok: '#15803d', warn: '#b45309', bad: '#b91c1c' },
+  dark:  { bg: '#0b1615', surface: '#12221f', line: '#25413c', text: '#e6f3f0', muted: '#92b2ab', primary: '#2dd4bf', on: '#042f2a', soft: '#17342f', ok: '#4ade80', warn: '#fbbf24', bad: '#f87171' }
+};
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: Object.fromEntries(Object.keys(TEMA.light).map(k => [k, 'var(--c-' + k + ')'])),
+    fontFamily: { head: ['Poppins', 'sans-serif'], body: ['Inter', 'sans-serif'] }
+  } }
+};
+function setTema(m) {
+  const r = document.documentElement;
+  Object.entries(TEMA[m]).forEach(([k, v]) => r.style.setProperty('--c-' + k, v));
+  r.classList.toggle('dark', m === 'dark');
+  r.dataset.tema = m;
+}
+let tersimpan = null;
+try { tersimpan = localStorage.getItem('tema'); } catch (e) {}
+setTema(tersimpan || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+</script>
+</head>
+<body class="bg-bg bg-gradient-to-b from-soft via-bg via-45% to-bg text-text font-body min-h-screen">
+
+<main class="max-w-xl mx-auto px-4 py-5 sm:py-8 space-y-4">
+  <div class="flex items-center justify-between">
+    <a href="home-siswa.html" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold bg-surface border border-line rounded-lg"><i class="fa-solid fa-arrow-left"></i>Kembali ke Home</a>
+    <button id="btn-tema" class="w-9 h-9 rounded-lg border border-line bg-surface text-muted hover:text-text" aria-label="Ganti tema terang atau gelap"><i class="fa-solid fa-moon"></i></button>
+  </div>
+
+  <div class="bg-surface border border-line rounded-2xl p-5 sm:p-8">
+
+    <!-- Indikator progres -->
+    <div id="progres" class="mb-6">
+      <div class="flex items-center justify-between text-xs font-semibold text-muted mb-2">
+        <span id="step-label">Langkah 1 dari 4</span><span id="step-name">Peran & privasi</span>
+      </div>
+      <div class="w-full h-2 bg-soft rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1">
+        <div id="bar" class="h-full bg-primary rounded-full transition-all duration-300" style="width:25%"></div>
+      </div>
+    </div>
+
+    <!-- Langkah 1: peran dan privasi -->
+    <section data-step="1" class="panel space-y-5">
+      <div class="text-center">
+        <h1 class="font-head text-xl font-bold">Apa peranmu?</h1>
+        <p class="text-xs text-muted mt-1"><i class="fa-solid fa-lock mr-1"></i>Hanya pihak yang menangani laporanmu yang dapat melihat identitasmu.</p>
+      </div>
+      <div id="peran-cards" class="grid grid-cols-2 gap-3"></div>
+
+      <div id="korban-only" class="space-y-3">
+        <div class="p-3.5 bg-soft rounded-lg text-xs">Tercatat atas nama <strong id="saya-nama"></strong> • Kelas <strong id="saya-kelas"></strong></div>
+        <label class="flex items-start gap-2.5 p-3.5 border-2 border-line rounded-lg text-xs cursor-pointer">
+          <input type="checkbox" id="butuh-bk" class="mt-0.5 w-4 h-4 accent-primary">
+          <span>Aku butuh <strong>konseling atau pendampingan segera</strong> dari Guru BK.</span>
+        </label>
+      </div>
+
+      <div id="saksi-only" class="hidden space-y-4">
+        <div class="space-y-2"><label class="block text-xs font-semibold">Siapa korbannya? (wajib)</label><div id="pick-korban" class="space-y-2"></div></div>
+        <div><label for="cara" class="block text-xs font-semibold mb-1.5">Bagaimana kamu mengetahui kejadian ini?</label><select id="cara" class="fld"></select></div>
+        <label class="flex items-start gap-2.5 p-3.5 border-2 border-line rounded-lg text-xs cursor-pointer">
+          <input type="checkbox" id="rahasia" checked class="mt-0.5 w-4 h-4 accent-primary">
+          <span><strong>Rahasiakan identitasku sebagai saksi</strong> dari terlapor.</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Langkah 2: tanggal dan lokasi -->
+    <section data-step="2" class="panel hidden space-y-5">
+      <div class="text-center"><h1 class="font-head text-xl font-bold">Tanggal & lokasi kejadian</h1><p class="text-xs text-muted mt-1">Kapan dan di mana kejadian itu berlangsung?</p></div>
+      <div><label for="tgl" class="block text-xs font-semibold mb-1.5">Tanggal kejadian</label><input type="date" id="tgl" class="fld"></div>
+      <div>
+        <label for="lokasi" class="block text-xs font-semibold mb-1.5">Lokasi kejadian</label>
+        <input type="text" id="lokasi" placeholder="Contoh: Kantin sekolah / grup WhatsApp" class="fld">
+        <div id="chips-lokasi" class="flex flex-wrap gap-2 mt-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Langkah 3: kategori dan terlapor -->
+    <section data-step="3" class="panel hidden space-y-5">
+      <div class="text-center"><h1 class="font-head text-xl font-bold">Kategori & terlapor</h1><p class="text-xs text-muted mt-1">Pilih jenis perundungan (boleh lebih dari satu) dan siapa terlapornya.</p></div>
+      <div><span class="block text-xs font-semibold mb-2">Kategori perundungan</span><div id="chips-kat" class="flex flex-wrap gap-2"></div></div>
+      <div class="space-y-2"><span id="lbl-terlapor" class="block text-xs font-semibold"></span><div id="pick-terlapor" class="space-y-2"></div></div>
+    </section>
+
+    <!-- Langkah 4: bukti dan kronologi -->
+    <section data-step="4" class="panel hidden space-y-5">
+      <div class="text-center"><h1 class="font-head text-xl font-bold">Bukti & kronologi</h1><p class="text-xs text-muted mt-1">Lampirkan minimal 1 bukti, lalu ceritakan kejadiannya.</p></div>
+      <div>
+        <span class="block text-xs font-semibold mb-1.5">Bukti foto atau video (wajib minimal 1)</span>
+        <div id="dropzone" class="border-2 border-dashed border-line rounded-xl bg-bg p-5 text-center transition-colors">
+          <p class="text-sm font-medium">Ambil dengan kamera, atau pilih dari galeri</p>
+          <p id="info-bukti" class="text-xs text-muted mt-1 mb-3"></p>
+          <div class="flex flex-wrap justify-center gap-2.5">
+            <button type="button" id="btn-kamera" class="px-4 py-2.5 bg-primary text-on text-sm font-semibold rounded-lg"><i class="fa-solid fa-camera mr-1.5"></i>Ambil dengan kamera</button>
+            <button type="button" id="btn-galeri" class="px-4 py-2.5 bg-soft text-primary text-sm font-semibold rounded-lg"><i class="fa-solid fa-image mr-1.5"></i>Pilih dari galeri</button>
+          </div>
+          <input type="file" id="in-kamera" accept="image/*,video/*" capture="environment" class="hidden">
+          <input type="file" id="in-galeri" accept="image/*,video/*" multiple class="hidden">
+        </div>
+        <p id="err-bukti" class="text-xs text-bad mt-2 hidden" role="alert"></p>
+        <ul id="file-list" class="mt-3 space-y-2"></ul>
+      </div>
+      <div>
+        <label id="lbl-kronologi" for="kronologi" class="block text-xs font-semibold mb-1.5"></label>
+        <textarea id="kronologi" rows="4" placeholder="Tuliskan kejadiannya secara singkat dan jelas..." class="fld"></textarea>
+      </div>
+    </section>
+
+    <!-- Langkah 5: terkirim -->
+    <section data-step="5" class="panel hidden text-center py-4 space-y-4">
+      <div class="w-14 h-14 rounded-full bg-primary text-on flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-check"></i></div>
+      <h2 class="font-head text-xl font-bold">Laporanmu sudah terkirim</h2>
+      <p class="text-sm">Kode laporan: <strong id="kode"></strong></p>
+      <p><span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-md" style="color:var(--c-muted);background:color-mix(in srgb,var(--c-muted) 14%,transparent)">Belum ditanggapi</span></p>
+      <p class="text-xs text-muted max-w-sm mx-auto">Guru BK akan meninjau laporanmu, lalu wali kelas memvalidasi. Pantau perkembangannya di halaman Riwayat.</p>
+      <div class="pt-2 flex flex-wrap justify-center gap-3">
+        <button id="btn-ulang" class="px-4 py-2.5 text-sm font-semibold border border-line rounded-lg">Buat laporan lagi</button>
+        <a href="home-siswa.html" class="px-4 py-2.5 text-sm font-semibold bg-primary text-on rounded-lg">Ke Home</a>
+      </div>
+    </section>
+
+    <!-- Pesan kesalahan dan tombol navigasi -->
+    <div id="nav">
+      <p id="err" class="hidden mt-5 text-sm text-bad font-medium" role="alert"><i class="fa-solid fa-circle-exclamation mr-1.5"></i><span></span></p>
+      <div class="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-line">
+        <button id="btn-prev" class="px-4 py-2.5 text-sm font-medium border border-line rounded-lg hidden"><i class="fa-solid fa-arrow-left mr-1.5"></i>Sebelumnya</button>
+        <span class="flex-1"></span>
+        <button id="btn-next" class="px-6 py-2.5 text-sm font-semibold bg-primary text-on rounded-lg">Lanjut <i class="fa-solid fa-arrow-right ml-1.5"></i></button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+$(function () {
+  // ===== Data (ubah di sini) =====
+  const SAYA = { nama: 'Febri Pratama', kelas: 'X RPL 1' };
+  const PERAN = [['korban', 'Aku korban', 'fa-hand-holding-heart'], ['saksi', 'Aku saksi', 'fa-eye']];
+  const KELAS = ['X RPL 1', 'X RPL 2', 'XI RPL 1', 'XII RPL 1'];
+  const SISWA = [['Dimas Saputra', 'XI RPL 1'], ['Budi Setiawan', 'X RPL 1'], ['Eka Putri', 'XI RPL 1'], ['Rani Lestari', 'X RPL 2'], ['Agus Pranata', 'XII RPL 1'], ['Siti Maharani', 'X RPL 2']];
+  const KATEGORI = ['Fisik', 'Verbal', 'Sosial / Pengucilan', 'Siber (cyberbullying)', 'Pemalakan', 'Pelecehan'];
+  const LOKASI = ['Kantin sekolah', 'Ruang kelas', 'Koridor', 'Lapangan', 'Grup chat / media sosial'];
+  const CARA = ['Melihat langsung di lokasi', 'Mendengar langsung dari korban', 'Memiliki bukti tangkapan layar / chat'];
+  const TAHAP = { 1: 'Peran & privasi', 2: 'Tanggal & lokasi', 3: 'Kategori & terlapor', 4: 'Bukti & kronologi' };
+  const MAX_JUMLAH = 5, MAX_MB = 25;   // batas bukti (asumsi awal, bisa diubah)
+  const KODE_BARU = 'LPR-003';
+  const FLD = 'w-full bg-bg text-text border-2 border-line focus:border-primary outline-none rounded-lg px-3 py-2.5 text-sm';
+
+  let step = 1, bukti = [];
+  const esc = s => $('<div>').text(s).html().replace(/"/g, '&quot;');
+  const saksi = () => $('input[name=peran]:checked').val() === 'saksi';
+
+  // ===== Pembangun komponen =====
+  const chip = (name, label, type) => '<label class="cursor-pointer"><input type="' + type + '" name="' + name + '" value="' + esc(label) + '" class="peer sr-only">' +
+    '<span class="inline-block px-3 py-1.5 text-xs font-semibold border-2 border-line rounded-lg peer-checked:border-primary peer-checked:bg-primary peer-checked:text-on peer-focus-visible:ring-2 peer-focus-visible:ring-primary">' + esc(label) + '</span></label>';
+
+  function picker(sel, type, name) {
+    const $r = $(sel).html(
+      '<div class="grid sm:grid-cols-2 gap-3"><input type="search" placeholder="Ketik nama siswa..." aria-label="Cari nama siswa" class="p-s ' + FLD + '">' +
+      '<select aria-label="Filter kelas" class="p-k ' + FLD + '"><option value="">Semua kelas</option>' + KELAS.map(k => '<option>' + k + '</option>').join('') + '</select></div>' +
+      '<div class="border-2 border-line bg-bg rounded-lg p-2 max-h-40 overflow-y-auto text-sm" role="group">' +
+      SISWA.map(([n, k]) => '<label class="p-i flex items-center gap-2.5 px-2 py-2 rounded-md hover:bg-soft cursor-pointer"><input type="' + type + '" name="' + name + '" value="' + esc(n) + '" class="w-4 h-4 accent-primary"><span>' + n + ' <span class="text-muted">(' + k + ')</span></span></label>').join('') +
+      '<p class="p-e hidden p-2 text-xs text-muted">Tidak ada siswa yang cocok.</p></div>');
+    $r.on('input change', '.p-s,.p-k', () => {
+      const q = $r.find('.p-s').val().toLowerCase().trim(), k = $r.find('.p-k').val().toLowerCase();
+      let n = 0;
+      $r.find('.p-i').each(function () {
+        const t = $(this).text().toLowerCase(), m = t.includes(q) && (!k || t.includes('(' + k + ')'));
+        $(this).toggle(m); n += m;
+      });
+      $r.find('.p-e').toggle(!n);
+    });
+  }
+
+  // ===== Bangun halaman =====
+  $('.fld').addClass(FLD);
+  $('#cara').html(CARA.map(c => '<option>' + c + '</option>').join(''));
+  $('#saya-nama').text(SAYA.nama); $('#saya-kelas').text(SAYA.kelas);
+  $('#peran-cards').html(PERAN.map(([v, t, ic], i) =>
+    '<label class="cursor-pointer"><input type="radio" name="peran" value="' + v + '" class="peer sr-only"' + (i ? '' : ' checked') + '>' +
+    '<div class="border-2 border-line peer-checked:border-primary peer-checked:bg-soft peer-focus-visible:ring-2 peer-focus-visible:ring-primary rounded-xl p-5 text-center transition-colors">' +
+    '<div class="w-12 h-12 rounded-full bg-soft text-primary mx-auto mb-3 flex items-center justify-center text-lg"><i class="fa-solid ' + ic + '"></i></div>' +
+    '<span class="font-semibold text-sm block">' + t + '</span></div></label>').join(''));
+  $('#chips-kat').html(KATEGORI.map(k => chip('kategori', k, 'checkbox')).join(''));
+  $('#chips-lokasi').html(LOKASI.map(l => '<button type="button" class="lok px-3 py-1.5 text-xs font-semibold bg-soft text-primary rounded-lg">' + l + '</button>').join(''));
+  $('#info-bukti').text('Foto atau video, maksimal ' + MAX_JUMLAH + ' file, masing-masing ' + MAX_MB + ' MB.');
+  picker('#pick-korban', 'radio', 'korban');
+  picker('#pick-terlapor', 'checkbox', 'terlapor');
+
+  const hari = new Date(), iso = new Date(hari - hari.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $('#tgl').attr('max', iso);
+  $('.panel h1, .panel h2').attr('tabindex', -1).addClass('outline-none');
+
+  function ubahPeran() {
+    const s = saksi();
+    $('#korban-only').toggle(!s); $('#saksi-only').toggle(s);
+    $('#lbl-terlapor').text(s ? 'Siapa pelaku yang kamu lihat melakukan perundungan?' : 'Siapa yang melakukan perundungan terhadap kamu?');
+    $('#lbl-kronologi').text(s ? 'Ceritakan kejadian yang kamu saksikan' : 'Ceritakan apa yang kamu alami');
+  }
+  $(document).on('change', 'input[name=peran]', ubahPeran);
+  const awal = new URLSearchParams(location.search).get('peran');
+  if (awal === 'saksi' || awal === 'korban') $('input[name=peran][value=' + awal + ']').prop('checked', true);
+  ubahPeran();
+
+  $(document).on('click', '.lok', function () { $('#lokasi').val($(this).text()).trigger('focus'); });
+
+  // ===== Bukti =====
+  function tampilBukti() {
+    $('#file-list').html(bukti.map((f, i) =>
+      '<li class="flex items-center gap-3 p-2 border border-line rounded-lg"><span class="w-10 h-10 rounded-md bg-soft text-primary flex items-center justify-center overflow-hidden shrink-0">' +
+      (f.u ? '<img src="' + f.u + '" alt="" class="w-full h-full object-cover">' : '<i class="fa-solid fa-video"></i>') + '</span>' +
+      '<span class="min-w-0 flex-1"><span class="block text-xs font-semibold truncate">' + esc(f.name) + '</span><span class="block text-[11px] text-muted">' + (f.size / 1048576).toFixed(1) + ' MB</span></span>' +
+      '<button type="button" data-i="' + i + '" class="rm w-8 h-8 rounded-md text-muted hover:text-bad" aria-label="Hapus ' + esc(f.name) + '"><i class="fa-solid fa-trash-can"></i></button></li>').join(''));
+  }
+  function tambahBukti(files) {
+    const gagal = [];
+    Array.from(files).forEach(f => {
+      if (!/^(image|video)\//.test(f.type)) gagal.push(f.name + ': hanya foto atau video');
+      else if (f.size > MAX_MB * 1048576) gagal.push(f.name + ': lebih dari ' + MAX_MB + ' MB');
+      else if (bukti.length >= MAX_JUMLAH) gagal.push(f.name + ': maksimal ' + MAX_JUMLAH + ' file');
+      else { if (f.type.startsWith('image/')) f.u = URL.createObjectURL(f); bukti.push(f); }
+    });
+    $('#err-bukti').toggleClass('hidden', !gagal.length).text(gagal.join('. '));
+    tampilBukti();
+  }
+  $('#btn-kamera').on('click', () => $('#in-kamera').trigger('click'));
+  $('#btn-galeri').on('click', () => $('#in-galeri').trigger('click'));
+  $('#in-kamera, #in-galeri').on('change', function () { tambahBukti(this.files); this.value = ''; });
+  $('#file-list').on('click', '.rm', function () {
+    const f = bukti.splice($(this).data('i'), 1)[0];
+    if (f.u) URL.revokeObjectURL(f.u);
+    tampilBukti();
+  });
+  $('#dropzone').on('dragover', e => { e.preventDefault(); $('#dropzone').addClass('border-primary bg-soft'); })
+    .on('dragleave drop', () => $('#dropzone').removeClass('border-primary bg-soft'))
+    .on('drop', e => { e.preventDefault(); tambahBukti(e.originalEvent.dataTransfer.files); });
+
+  // ===== Validasi dan navigasi =====
+  function periksa(s) {
+    if (s === 1 && saksi() && !$('input[name=korban]:checked').length) return 'Pilih siapa korbannya.';
+    if (s === 2) {
+      const t = $('#tgl').val();
+      if (!t) return 'Isi tanggal kejadian.';
+      if (t > iso) return 'Tanggal kejadian tidak boleh di masa depan.';
+      if (!$('#lokasi').val().trim()) return 'Isi lokasi kejadian.';
+    }
+    if (s === 3) {
+      if (!$('input[name=kategori]:checked').length) return 'Pilih minimal satu kategori.';
+      if (!$('input[name=terlapor]:checked').length) return 'Pilih minimal satu terlapor.';
+    }
+    if (s === 4) {
+      if (!bukti.length) return 'Lampirkan minimal satu bukti.';
+      if ($('#kronologi').val().trim().length < 10) return 'Ceritakan kejadiannya, minimal 10 huruf.';
+    }
+    return '';
+  }
+
+  function ke(n) {
+    step = n;
+    $('.panel').addClass('hidden').filter('[data-step=' + n + ']').removeClass('hidden');
+    const selesai = n === 5;
+    $('#nav, #progres').toggle(!selesai);
+    $('#err').addClass('hidden');
+    if (!selesai) {
+      $('#step-label').text('Langkah ' + n + ' dari 4'); $('#step-name').text(TAHAP[n]);
+      $('#bar').css('width', n * 25 + '%').parent().attr('aria-valuenow', n);
+      $('#btn-prev').toggleClass('hidden', n === 1);
+      $('#btn-next').html(n === 4 ? 'Kirim laporan <i class="fa-solid fa-paper-plane ml-1.5"></i>' : 'Lanjut <i class="fa-solid fa-arrow-right ml-1.5"></i>');
+    } else $('#kode').text(KODE_BARU);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    $('.panel[data-step=' + n + '] h1, .panel[data-step=' + n + '] h2').first().trigger('focus');
+  }
+
+  $('#btn-next').on('click', () => {
+    const e = periksa(step);
+    $('#err').toggleClass('hidden', !e).find('span').text(e);
+    if (e) return;
+    if (step === 4) {
+      // Simulasi: di aplikasi sebenarnya data ini dikirim ke server
+      console.log({
+        peran: $('input[name=peran]:checked').val(), butuh_pendampingan: $('#butuh-bk').is(':checked'),
+        korban: saksi() ? $('input[name=korban]:checked').val() : SAYA.nama,
+        cara_mengetahui: saksi() ? $('#cara').val() : null, rahasiakan_identitas: saksi() ? $('#rahasia').is(':checked') : null,
+        tanggal_kejadian: $('#tgl').val(), lokasi_kejadian: $('#lokasi').val().trim(),
+        kategori: $('input[name=kategori]:checked').map((i, el) => el.value).get(),
+        terlapor: $('input[name=terlapor]:checked').map((i, el) => el.value).get(),
+        bukti: bukti.map(f => f.name), deskripsi: $('#kronologi').val().trim()
+      });
+    }
+    ke(step + 1);
+  });
+  $('#btn-prev').on('click', () => ke(step - 1));
+  $('#btn-ulang').on('click', () => location.reload());
+
+  // ===== Tema =====
+  const ikon = () => $('#btn-tema i').attr('class', 'fa-solid ' + (document.documentElement.dataset.tema === 'dark' ? 'fa-sun' : 'fa-moon'));
+  ikon();
+  $('#btn-tema').on('click', () => {
+    const m = document.documentElement.dataset.tema === 'dark' ? 'light' : 'dark';
+    setTema(m); ikon();
+    try { localStorage.setItem('tema', m); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

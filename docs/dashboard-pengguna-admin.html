@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Pengguna Admin - LaporBullying</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap">
+<script src="staff-ui.js"></script>
+</head>
+<body class="bg-bg text-text font-body min-h-screen">
+
+<div id="page-content" class="hidden space-y-6">
+  <section class="bg-surface border border-line rounded-xl p-5 space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h2 class="font-head font-bold text-base">Manajemen Data Pengguna</h2>
+        <p class="text-xs text-muted">Kelola akun siswa, wali kelas, guru BK, dan kepala sekolah.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <input id="cari-user" type="text" placeholder="Cari nama, NIS/NIP, email..." class="border border-line bg-bg rounded-lg px-3 py-2 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-primary">
+        <button id="btn-add-user" class="px-3.5 py-2 bg-primary text-on text-xs font-semibold rounded-lg"><i class="fa-solid fa-plus mr-1.5"></i>Tambah Pengguna</button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto border border-line rounded-lg">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-bg border-b border-line text-muted uppercase">
+          <tr>
+            <th class="px-4 py-3">Nama & Email</th>
+            <th class="px-4 py-3">NIS / NIP</th>
+            <th class="px-4 py-3">Role</th>
+            <th class="px-4 py-3">Kelas</th>
+            <th class="px-4 py-3 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-users" class="divide-y divide-line"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Modal Tambah Pengguna -->
+<div id="modal-user" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div class="bg-surface border border-line rounded-2xl max-w-md w-full p-5 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="font-head font-bold text-base">Tambah Pengguna Baru</h3>
+      <button id="close-modal" class="w-8 h-8 rounded-lg border border-line text-muted"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="space-y-3 text-xs">
+      <div><label class="font-semibold block mb-1">Nama Lengkap</label><input id="u-nama" type="text" placeholder="Contoh: Siti Aminah" class="w-full border border-line bg-bg rounded-lg px-3 py-2"></div>
+      <div><label class="font-semibold block mb-1">Email Sekolah</label><input id="u-email" type="email" placeholder="siti@sekolah.sch.id" class="w-full border border-line bg-bg rounded-lg px-3 py-2"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="font-semibold block mb-1">NIS / NIP</label><input id="u-induk" type="text" placeholder="NIS2026010" class="w-full border border-line bg-bg rounded-lg px-3 py-2"></div>
+        <div><label class="font-semibold block mb-1">Role</label>
+          <select id="u-role" class="w-full border border-line bg-bg rounded-lg px-3 py-2">
+            <option>Siswa</option><option>Guru Wali</option><option>Guru BK</option><option>Kepala Sekolah</option>
+          </select>
+        </div>
+      </div>
+      <div><label class="font-semibold block mb-1">Kelas (jika Siswa / Wali)</label>
+        <select id="u-kelas" class="w-full border border-line bg-bg rounded-lg px-3 py-2">
+          <option>X RPL 1</option><option>XI RPL 1</option><option>XII RPL 1</option><option>-</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button id="cancel-modal" class="px-3.5 py-2 border border-line rounded-lg text-xs font-semibold">Batal</button>
+      <button id="save-user" class="px-4 py-2 bg-primary text-on rounded-lg text-xs font-semibold">Simpan Akun</button>
+    </div>
+  </div>
+</div>
+
+<script>
+$(function () {
+  initStaffShell({ role: 'admin', activeMenu: 'pengguna', pageTitle: 'Data Pengguna (Users)' });
+
+  const USERS = [
+    ['Febri Pratama', 'febri@sekolah.sch.id', 'NIS2026001', 'Siswa', 'primary', 'X RPL 1'],
+    ['Ibu Ratna Dewi, S.Pd.', 'bk1@sekolah.sch.id', 'NIP19850101', 'Guru BK', 'ok', '-'],
+    ['Bapak Agus Santoso, S.Kom.', 'wali1@sekolah.sch.id', 'NIP19890520', 'Guru Wali', 'warn', 'X RPL 1'],
+    ['Drs. H. Bambang Sutrisno', 'kepsek@sekolah.sch.id', 'NIP19720311', 'Kepala Sekolah', 'muted', '-']
+  ];
+
+  function render(q = '') {
+    const list = USERS.filter(([n, e, i]) => !q || (n + e + i).toLowerCase().includes(q));
+    $('#tbody-users').html(list.map(([nama, email, induk, role, tone, kelas]) => `
+      <tr class="hover:bg-bg/50">
+        <td class="px-4 py-3"><p class="font-semibold">${nama}</p><p class="text-muted">${email}</p></td>
+        <td class="px-4 py-3 font-medium">${induk}</td>
+        <td class="px-4 py-3">${badgeHtml(role, tone)}</td>
+        <td class="px-4 py-3 text-muted">${kelas}</td>
+        <td class="px-4 py-3 text-right space-x-1">
+          <button class="btn-reset px-2.5 py-1 border border-line rounded-lg hover:border-primary">Reset Sandi</button>
+        </td>
+      </tr>
+    `).join(''));
+  }
+
+  $('#cari-user').on('input', function () { render($(this).val().toLowerCase().trim()); });
+  $('#tbody-users').on('click', '.btn-reset', () => showToast('Simulasi: Password direset ke default NIS/NIP.'));
+  $('#btn-add-user').on('click', () => $('#modal-user').removeClass('hidden'));
+  $('#close-modal, #cancel-modal').on('click', () => $('#modal-user').addClass('hidden'));
+  $('#save-user').on('click', () => {
+    const nama = $('#u-nama').val().trim();
+    if (!nama) { showToast('Nama pengguna wajib diisi.', 'warn'); return; }
+    USERS.unshift([nama, $('#u-email').val() || 'user@sekolah.sch.id', $('#u-induk').val() || 'NIS2026XXX', $('#u-role').val(), 'primary', $('#u-kelas').val()]);
+    render($('#cari-user').val().toLowerCase().trim());
+    $('#modal-user').addClass('hidden');
+    $('#u-nama, #u-email, #u-induk').val('');
+    showToast(`Akun "${nama}" berhasil ditambahkan.`);
+  });
+
+  render();
+});
+</script>
+</body>
+</html>
