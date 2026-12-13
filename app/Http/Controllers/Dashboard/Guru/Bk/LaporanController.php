@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Dashboard\Guru\Bk;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\View\View;
 
 class LaporanController extends Controller
 {
-    public function index(): Response
+    public function index(): View
     {
-        return response('Daftar Laporan Guru BK (view belum dibuat)', 200);
+        return view('dashboard.guru_bk.laporan-masuk');
     }
 
     public function storeTanggapan(Request $request, int|string $id): RedirectResponse

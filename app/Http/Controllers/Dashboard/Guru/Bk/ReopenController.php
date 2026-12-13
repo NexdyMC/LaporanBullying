@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Dashboard\Guru\Bk;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Response;
+use Illuminate\View\View;
 
 class ReopenController extends Controller
 {
-    public function index(): Response
+    public function index(): View
     {
-        return response('Daftar Kasus Reopen Guru BK (view belum dibuat)', 200);
+        return view('dashboard.guru_bk.manajemen-kasus');
     }
 }

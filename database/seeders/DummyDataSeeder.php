@@ -42,38 +42,14 @@ class DummyDataSeeder extends Seeder
             ]
         );
 
-        $wali1 = User::updateOrCreate(
-            ['email' => 'wali1@gmail.com'],
-            [
-                'name' => 'Bapak Agus Santoso, S.Kom.',
-                'no_telepon' => '081222220001',
-                'password' => $password,
-                'role' => 'guru',
-                'nomor_induk' => 'NIP19890520',
-                'email_verified_at' => $now,
-            ]
-        );
-
-        $wali2 = User::updateOrCreate(
-            ['email' => 'walikelas@gmail.com'],
-            [
-                'name' => 'Ibu Shofi Aminah, M.Pd.',
-                'no_telepon' => '081222220002',
-                'password' => $password,
-                'role' => 'guru',
-                'nomor_induk' => 'NIP19900712',
-                'email_verified_at' => $now,
-            ]
-        );
-
-        // 2. Data Kelas
+        // 2. Data Kelas (wali_kelas_id dibiarkan null karena role wali kelas dihapus)
         DB::table('kelas')->updateOrInsert(
             ['nama_kelas' => 'X RPL 1'],
-            ['wali_kelas_id' => $wali1->id, 'created_at' => $now, 'updated_at' => $now]
+            ['wali_kelas_id' => null, 'created_at' => $now, 'updated_at' => $now]
         );
         DB::table('kelas')->updateOrInsert(
             ['nama_kelas' => 'XI RPL 1'],
-            ['wali_kelas_id' => $wali2->id, 'created_at' => $now, 'updated_at' => $now]
+            ['wali_kelas_id' => null, 'created_at' => $now, 'updated_at' => $now]
         );
 
         $kelasXRpl1 = DB::table('kelas')->where('nama_kelas', 'X RPL 1')->value('id');
@@ -170,9 +146,9 @@ class DummyDataSeeder extends Seeder
         ]);
         DB::table('tanggapan')->insert([
             'laporan_id' => $laporan2Id,
-            'user_id' => $wali1->id,
+            'user_id' => $guruBk1->id,
             'tahap' => 'diverifikasi',
-            'catatan' => 'Laporan sesuai dengan kejadian di kelas X RPL 1, diteruskan ke Guru BK.',
+            'catatan' => 'Laporan sesuai dengan kejadian di kelas X RPL 1, ditangani oleh Guru BK.',
             'created_at' => $now,
             'updated_at' => $now,
         ]);
@@ -293,7 +269,7 @@ class DummyDataSeeder extends Seeder
         ]);
         DB::table('tanggapan')->insert([
             'laporan_id' => $laporan5Id,
-            'user_id' => $wali2->id,
+            'user_id' => $guruBk2->id,
             'tahap' => 'diverifikasi',
             'catatan' => 'Laporan ditolak karena foto bukti buram dan tidak menunjukkan kejadian terkait.',
             'created_at' => $now,

@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Dashboard\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Response;
+use Illuminate\View\View;
 
 class PenggunaController extends Controller
 {
-    public function index(): Response
+    public function index(): View
     {
-        return response('Kelola Pengguna Admin (view belum dibuat)', 200);
+        return view('dashboard.admin.pengguna');
     }
 }

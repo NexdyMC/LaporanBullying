@@ -24,6 +24,7 @@
       var $html = $('html');
       function applyTheme(dark) {
         $html.toggleClass('dark', dark);
+        $('.theme-toggle i').attr('class', dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon');
         $('.theme-toggle').attr({
           'aria-pressed': dark,
           'aria-label': dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'
