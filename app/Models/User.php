@@ -18,7 +18,6 @@ use Illuminate\Notifications\Notifiable;
     'role',
     'nomor_induk',
     'kelas_id',
-    'sekolah_id',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -35,7 +34,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            // 'password' => 'hashed',
         ];
     }
 }

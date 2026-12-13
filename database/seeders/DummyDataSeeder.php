@@ -15,17 +15,15 @@ class DummyDataSeeder extends Seeder
     public function run(): void
     {
         $now = now();
-        $password = Hash::make('password');
-        $sekolahId = DB::table('sekolah')->where('npsn', '20100001')->value('id');
-        $sekolah2Id = DB::table('sekolah')->where('npsn', '20100002')->value('id');
+        $password = 'password';
 
         // 1. Akun Guru BK & Guru (Wali Kelas)
         $guruBk1 = User::updateOrCreate(
-            ['email' => 'bk1@safevoice.sch.id'],
+            ['email' => 'bk1@gmail.com'],
             [
                 'name' => 'Ibu Ratna Dewi, S.Pd.',
                 'no_telepon' => '081211110001',
-                'password' => $password, 'sekolah_id' => $sekolahId,
+                'password' => $password,
                 'role' => 'guru_bk',
                 'nomor_induk' => 'NIP19850101',
                 'email_verified_at' => $now,
@@ -33,11 +31,11 @@ class DummyDataSeeder extends Seeder
         );
 
         $guruBk2 = User::updateOrCreate(
-            ['email' => 'bk2@safevoice.sch.id'],
+            ['email' => 'bk@gmail.com'],
             [
                 'name' => 'Bapak Hendra Wijaya, S.Psi.',
                 'no_telepon' => '081211110002',
-                'password' => $password, 'sekolah_id' => $sekolahId,
+                'password' => $password,
                 'role' => 'guru_bk',
                 'nomor_induk' => 'NIP19870315',
                 'email_verified_at' => $now,
@@ -45,11 +43,11 @@ class DummyDataSeeder extends Seeder
         );
 
         $wali1 = User::updateOrCreate(
-            ['email' => 'wali1@safevoice.sch.id'],
+            ['email' => 'wali1@gmail.com'],
             [
                 'name' => 'Bapak Agus Santoso, S.Kom.',
                 'no_telepon' => '081222220001',
-                'password' => $password, 'sekolah_id' => $sekolahId,
+                'password' => $password,
                 'role' => 'guru',
                 'nomor_induk' => 'NIP19890520',
                 'email_verified_at' => $now,
@@ -57,11 +55,11 @@ class DummyDataSeeder extends Seeder
         );
 
         $wali2 = User::updateOrCreate(
-            ['email' => 'wali2@safevoice.sch.id'],
+            ['email' => 'walikelas@gmail.com'],
             [
-                'name' => 'Ibu Siti Aminah, M.Pd.',
+                'name' => 'Ibu Shofi Aminah, M.Pd.',
                 'no_telepon' => '081222220002',
-                'password' => $password, 'sekolah_id' => $sekolahId,
+                'password' => $password,
                 'role' => 'guru',
                 'nomor_induk' => 'NIP19900712',
                 'email_verified_at' => $now,
@@ -71,23 +69,24 @@ class DummyDataSeeder extends Seeder
         // 2. Data Kelas
         DB::table('kelas')->updateOrInsert(
             ['nama_kelas' => 'X RPL 1'],
-            ['sekolah_id' => $sekolahId, 'wali_kelas_id' => $wali1->id, 'created_at' => $now, 'updated_at' => $now]
+            ['wali_kelas_id' => $wali1->id, 'created_at' => $now, 'updated_at' => $now]
         );
         DB::table('kelas')->updateOrInsert(
             ['nama_kelas' => 'XI RPL 1'],
-            ['sekolah_id' => $sekolahId, 'wali_kelas_id' => $wali2->id, 'created_at' => $now, 'updated_at' => $now]
+            ['wali_kelas_id' => $wali2->id, 'created_at' => $now, 'updated_at' => $now]
         );
 
         $kelasXRpl1 = DB::table('kelas')->where('nama_kelas', 'X RPL 1')->value('id');
         $kelasXiRpl1 = DB::table('kelas')->where('nama_kelas', 'XI RPL 1')->value('id');
 
         // 3. Akun Siswa
+        // dimas@gmail.com
         $siswaData = [
-            ['email' => 'andi@siswa.sch.id', 'name' => 'Andi Pratama', 'no_telepon' => '081333330001', 'nomor_induk' => 'NIS2026001', 'kelas_id' => $kelasXRpl1],
-            ['email' => 'budi@siswa.sch.id', 'name' => 'Budi Setiawan', 'no_telepon' => '081333330002', 'nomor_induk' => 'NIS2026002', 'kelas_id' => $kelasXRpl1],
-            ['email' => 'citra@siswa.sch.id', 'name' => 'Citra Lestari', 'no_telepon' => '081333330003', 'nomor_induk' => 'NIS2026003', 'kelas_id' => $kelasXRpl1],
-            ['email' => 'dimas@siswa.sch.id', 'name' => 'Dimas Saputra', 'no_telepon' => '081333330004', 'nomor_induk' => 'NIS2025001', 'kelas_id' => $kelasXiRpl1],
-            ['email' => 'eka@siswa.sch.id', 'name' => 'Eka Putri', 'no_telepon' => '081333330005', 'nomor_induk' => 'NIS2025002', 'kelas_id' => $kelasXiRpl1],
+            ['email' => 'aaji@gmail.com', 'name' => 'Andi Pratama', 'no_telepon' => '081333330001', 'nomor_induk' => 'NIS2026001', 'kelas_id' => $kelasXRpl1],
+            ['email' => 'budi@gmail.com', 'name' => 'Budi Setiawan', 'no_telepon' => '081333330002', 'nomor_induk' => 'NIS2026002', 'kelas_id' => $kelasXRpl1],
+            ['email' => 'citra@gmail.com', 'name' => 'Citra Lestari', 'no_telepon' => '081333330003', 'nomor_induk' => 'NIS2026003', 'kelas_id' => $kelasXRpl1],
+            ['email' => 'dimas@gmail.com', 'name' => 'Dimas Saputra', 'no_telepon' => '081333330004', 'nomor_induk' => 'NIS2025001', 'kelas_id' => $kelasXiRpl1],
+            ['email' => 'eka@gmail.com', 'name' => 'Eka Putri', 'no_telepon' => '081333330005', 'nomor_induk' => 'NIS2025002', 'kelas_id' => $kelasXiRpl1],
         ];
 
         $siswa = [];
@@ -97,7 +96,7 @@ class DummyDataSeeder extends Seeder
                 [
                     'name' => $item['name'],
                     'no_telepon' => $item['no_telepon'],
-                    'password' => $password, 'sekolah_id' => $sekolahId,
+                    'password' => '123123',
                     'role' => 'siswa',
                     'nomor_induk' => $item['nomor_induk'],
                     'kelas_id' => $item['kelas_id'],
@@ -105,40 +104,6 @@ class DummyDataSeeder extends Seeder
                 ]
             );
         }
-
-        // 4. Data sekolah kedua (untuk menguji pemisahan data antar sekolah)
-        User::updateOrCreate(
-            ['email' => 'bk@sman2contoh.sch.id'],
-            [
-                'name' => 'Ibu Lina Marlina, S.Psi.',
-                'no_telepon' => '081244440001',
-                'password' => $password,
-                'sekolah_id' => $sekolah2Id,
-                'role' => 'guru_bk',
-                'nomor_induk' => 'NIP19910101',
-                'email_verified_at' => $now,
-            ]
-        );
-
-        DB::table('kelas')->updateOrInsert(
-            ['nama_kelas' => 'X IPA 1'],
-            ['sekolah_id' => $sekolah2Id, 'wali_kelas_id' => null, 'created_at' => $now, 'updated_at' => $now]
-        );
-        $kelasIpa = DB::table('kelas')->where('nama_kelas', 'X IPA 1')->value('id');
-
-        User::updateOrCreate(
-            ['email' => 'rina@sman2contoh.sch.id'],
-            [
-                'name' => 'Rina Kartika',
-                'no_telepon' => '081355550001',
-                'password' => $password,
-                'sekolah_id' => $sekolah2Id,
-                'role' => 'siswa',
-                'nomor_induk' => 'NIS2026101',
-                'kelas_id' => $kelasIpa,
-                'email_verified_at' => $now,
-            ]
-        );
 
         // Hindari duplikasi laporan jika seeder dijalankan ulang
         if (DB::table('laporan')->exists()) {
@@ -149,9 +114,8 @@ class DummyDataSeeder extends Seeder
 
         // 4. Contoh Laporan (mencakup semua status: diterima, diverifikasi, diproses, selesai, ditolak)
         $laporan1Id = DB::table('laporan')->insertGetId([
-            'sekolah_id' => $sekolahId,
-            'pelapor_id' => $siswa['andi@siswa.sch.id']->id,
-            'korban_id' => $siswa['andi@siswa.sch.id']->id,
+            'pelapor_id' => $siswa['aaji@gmail.com']->id,
+            'korban_id' => $siswa['aaji@gmail.com']->id,
             'peran_pelapor' => 'korban',
             'tanggal_kejadian' => now()->subDays(1)->toDateString(),
             'lokasi_kejadian' => 'Kantin Sekolah',
@@ -166,7 +130,7 @@ class DummyDataSeeder extends Seeder
             ['laporan_id' => $laporan1Id, 'kategori_id' => $kategori['Verbal'], 'created_at' => $now, 'updated_at' => $now],
         ]);
         DB::table('laporan_terlapor')->insert([
-            ['laporan_id' => $laporan1Id, 'terlapor_id' => $siswa['dimas@siswa.sch.id']->id, 'created_at' => $now, 'updated_at' => $now],
+            ['laporan_id' => $laporan1Id, 'terlapor_id' => $siswa['dimas@gmail.com']->id, 'created_at' => $now, 'updated_at' => $now],
         ]);
         DB::table('bukti_laporan')->insert([
             'laporan_id' => $laporan1Id,
@@ -178,9 +142,8 @@ class DummyDataSeeder extends Seeder
         ]);
 
         $laporan2Id = DB::table('laporan')->insertGetId([
-            'sekolah_id' => $sekolahId,
-            'pelapor_id' => $siswa['citra@siswa.sch.id']->id,
-            'korban_id' => $siswa['budi@siswa.sch.id']->id,
+            'pelapor_id' => $siswa['citra@gmail.com']->id,
+            'korban_id' => $siswa['budi@gmail.com']->id,
             'peran_pelapor' => 'saksi',
             'tanggal_kejadian' => now()->subDays(3)->toDateString(),
             'lokasi_kejadian' => 'Lapangan Basket',
@@ -195,7 +158,7 @@ class DummyDataSeeder extends Seeder
             ['laporan_id' => $laporan2Id, 'kategori_id' => $kategori['Verbal'], 'created_at' => $now, 'updated_at' => $now],
         ]);
         DB::table('laporan_terlapor')->insert([
-            ['laporan_id' => $laporan2Id, 'terlapor_id' => $siswa['dimas@siswa.sch.id']->id, 'created_at' => $now, 'updated_at' => $now],
+            ['laporan_id' => $laporan2Id, 'terlapor_id' => $siswa['dimas@gmail.com']->id, 'created_at' => $now, 'updated_at' => $now],
         ]);
         DB::table('bukti_laporan')->insert([
             'laporan_id' => $laporan2Id,
@@ -215,9 +178,8 @@ class DummyDataSeeder extends Seeder
         ]);
 
         $laporan3Id = DB::table('laporan')->insertGetId([
-            'sekolah_id' => $sekolahId,
-            'pelapor_id' => $siswa['eka@siswa.sch.id']->id,
-            'korban_id' => $siswa['eka@siswa.sch.id']->id,
+            'pelapor_id' => $siswa['eka@gmail.com']->id,
+            'korban_id' => $siswa['eka@gmail.com']->id,
             'peran_pelapor' => 'korban',
             'tanggal_kejadian' => now()->subDays(5)->toDateString(),
             'lokasi_kejadian' => 'Grup WhatsApp Kelas',
@@ -231,7 +193,7 @@ class DummyDataSeeder extends Seeder
             ['laporan_id' => $laporan3Id, 'kategori_id' => $kategori['Siber (Cyberbullying)'], 'created_at' => $now, 'updated_at' => $now],
         ]);
         DB::table('laporan_terlapor')->insert([
-            ['laporan_id' => $laporan3Id, 'terlapor_id' => $siswa['dimas@siswa.sch.id']->id, 'created_at' => $now, 'updated_at' => $now],
+            ['laporan_id' => $laporan3Id, 'terlapor_id' => $siswa['dimas@gmail.com']->id, 'created_at' => $now, 'updated_at' => $now],
         ]);
         DB::table('bukti_laporan')->insert([
             'laporan_id' => $laporan3Id,
@@ -260,9 +222,8 @@ class DummyDataSeeder extends Seeder
         ]);
 
         $laporan4Id = DB::table('laporan')->insertGetId([
-            'sekolah_id' => $sekolahId,
-            'pelapor_id' => $siswa['budi@siswa.sch.id']->id,
-            'korban_id' => $siswa['budi@siswa.sch.id']->id,
+            'pelapor_id' => $siswa['budi@gmail.com']->id,
+            'korban_id' => $siswa['budi@gmail.com']->id,
             'peran_pelapor' => 'korban',
             'tanggal_kejadian' => now()->subDays(10)->toDateString(),
             'lokasi_kejadian' => 'Koridor Lantai 2',
@@ -276,7 +237,7 @@ class DummyDataSeeder extends Seeder
             ['laporan_id' => $laporan4Id, 'kategori_id' => $kategori['Sosial / Pengucilan'], 'created_at' => $now, 'updated_at' => $now],
         ]);
         DB::table('laporan_terlapor')->insert([
-            ['laporan_id' => $laporan4Id, 'terlapor_id' => $siswa['andi@siswa.sch.id']->id, 'created_at' => $now, 'updated_at' => $now],
+            ['laporan_id' => $laporan4Id, 'terlapor_id' => $siswa['aaji@gmail.com']->id, 'created_at' => $now, 'updated_at' => $now],
         ]);
         DB::table('bukti_laporan')->insert([
             'laporan_id' => $laporan4Id,
@@ -305,9 +266,8 @@ class DummyDataSeeder extends Seeder
         ]);
 
         $laporan5Id = DB::table('laporan')->insertGetId([
-            'sekolah_id' => $sekolahId,
-            'pelapor_id' => $siswa['andi@siswa.sch.id']->id,
-            'korban_id' => $siswa['citra@siswa.sch.id']->id,
+            'pelapor_id' => $siswa['aaji@gmail.com']->id,
+            'korban_id' => $siswa['citra@gmail.com']->id,
             'peran_pelapor' => 'saksi',
             'tanggal_kejadian' => now()->subDays(6)->toDateString(),
             'lokasi_kejadian' => 'Parkiran Sekolah',
@@ -321,7 +281,7 @@ class DummyDataSeeder extends Seeder
             ['laporan_id' => $laporan5Id, 'kategori_id' => $kategori['Verbal'], 'created_at' => $now, 'updated_at' => $now],
         ]);
         DB::table('laporan_terlapor')->insert([
-            ['laporan_id' => $laporan5Id, 'terlapor_id' => $siswa['budi@siswa.sch.id']->id, 'created_at' => $now, 'updated_at' => $now],
+            ['laporan_id' => $laporan5Id, 'terlapor_id' => $siswa['budi@gmail.com']->id, 'created_at' => $now, 'updated_at' => $now],
         ]);
         DB::table('bukti_laporan')->insert([
             'laporan_id' => $laporan5Id,
