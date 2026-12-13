@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Dashboard\Sekolah;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Response;
+use Illuminate\View\View;
 
 class LaporanController extends Controller
 {
-    public function index(): Response
+    public function index(): View
     {
-        return response('Rekap Laporan Kepala Sekolah (view belum dibuat)', 200);
+        return view('dashboard.sekolah.rekap-laporan');
     }
 }
