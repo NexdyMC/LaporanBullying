@@ -9,6 +9,6 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        return view('dashboard.guru_bk.dashboard-bk');
+        return view('dashboard.guru_bk.dashboard');
     }
 }

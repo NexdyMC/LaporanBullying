@@ -24,11 +24,17 @@ Route::get('/reset-password', function () {
     return view('auth.reset');
 });
 
-Route::get('/register', function () {
-    return view('auth.register');
-});
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 
-Route::get('/profil', [ProfileController::class, 'index'])->name('profil');
+Route::get('/lengkapi-data', [AuthController::class, 'showLengkapiData'])->name('lengkapi-data');
+Route::post('/lengkapi-data', [AuthController::class, 'storeLengkapiData'])->name('lengkapi-data.post');
+Route::get('/menunggu-persetujuan', [AuthController::class, 'menungguPersetujuan'])->name('menunggu-persetujuan');
+
+Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
+
+Route::get('/profil', [ProfileController::class, 'index'])->middleware('auth')->name('profil');
 
 include 'siswa.php';
 include 'guru.php';

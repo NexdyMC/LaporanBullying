@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 // --- Siswa --- //
 
-Route::prefix('siswa')->name('siswa.')->group(function (): void {
+Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->group(function (): void {
     Route::redirect('/', '/siswa/home');
 
     Route::get('/home', [BerandaController::class, 'index'])->name('home');

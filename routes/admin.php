@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 // --- Admin --- //
 
-Route::prefix('admin')->name('admin.')->group(function (): void {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::redirect('/', '/admin/home');
 
     Route::get('/home', [DashboardController::class, 'index'])->name('home');

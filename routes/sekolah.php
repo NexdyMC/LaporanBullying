@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 // --- Kepala Sekolah --- //
 
-Route::prefix('sekolah')->name('sekolah.')->group(function (): void {
+Route::middleware(['auth', 'role:kepala_sekolah,kepsek'])->prefix('sekolah')->name('sekolah.')->group(function (): void {
     Route::redirect('/', '/sekolah/home');
 
     Route::get('/home', [DashboardController::class, 'index'])->name('home');

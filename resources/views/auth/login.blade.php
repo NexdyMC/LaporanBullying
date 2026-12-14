@@ -1,158 +1,94 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Masuk — LaporBullying (SafeVoice)</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
-<script>
-tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        bg: 'var(--c-bg)',
-        surface: 'var(--c-surface)',
-        soft: 'var(--c-soft)',
-        line: 'var(--c-line)',
-        ink: 'var(--c-ink)',
-        muted: 'var(--c-muted)',
-        primary: 'var(--c-primary)',
-        on: 'var(--c-on)',
-        bad: 'var(--c-bad)'
-      },
-      fontFamily: {
-        head: ['Plus Jakarta Sans', 'sans-serif'],
-        body: ['Inter', 'sans-serif']
-      }
-    }
-  }
-};
-</script>
-</head>
-<body class="bg-bg text-ink font-body min-h-screen flex flex-col antialiased transition-colors duration-200">
+@extends('layouts.app')
 
-  <!-- Bar Atas Minimal -->
-  <header class="max-w-5xl w-full mx-auto px-6 pt-6 flex items-center justify-between">
-    <a href="{{ url('/') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-primary transition">
-      <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
-    </a>
-    <button id="theme-toggle" type="button" class="px-3 py-1.5 text-xs font-semibold border border-line bg-surface text-ink rounded-lg hover:border-primary transition" aria-label="Ganti Tema">
-      <i id="theme-icon" class="fa-solid fa-moon mr-1.5"></i><span id="theme-label">Tema Gelap</span>
-    </button>
-  </header>
+@section('title', 'Masuk | LaporBullying')
 
-  <!-- Centered Card Login -->
-  <main class="flex-1 flex items-center justify-center px-4 py-8">
-    <div class="w-full max-w-md bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+@section('content')
+  <button type="button" class="theme-toggle fixed right-4 top-4 z-50 grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface text-muted transition hover:text-text"
+          aria-label="Ganti ke mode terang" aria-pressed="true">
+    <i class="fa-solid fa-sun" aria-hidden="true"></i>
+  </button>
 
-      <!-- Header Card -->
-      <div class="text-center space-y-2">
-        <div class="w-12 h-12 rounded-2xl bg-primary text-on flex items-center justify-center mx-auto">
-          <i class="fa-solid fa-shield-heart text-lg"></i>
-        </div>
-        <h1 class="font-head text-2xl font-extrabold">Masuk ke SafeVoice</h1>
-        <p class="text-xs text-muted">Identitasmu dijaga aman oleh pihak Guru BK sekolah.</p>
-      </div>
+  <main class="flex min-h-screen items-center justify-center px-4 py-16 w-full">
+    <div class="w-full max-w-sm">
 
-      <!-- Pesan Error (Jika Login Gagal) -->
+      <a href="{{ url('/') }}" class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-primary text-2xl text-on" aria-label="LaporBullying, kembali ke beranda">
+        <i class="fa-solid fa-shield-heart" aria-hidden="true"></i>
+      </a>
+      <h1 class="mt-2 text-center font-heading text-2xl font-semibold tracking-tight">Masuk ke LaporBullying</h1>
+
       @if (session('error') || $errors->any())
-        <div class="p-3 rounded-xl border text-xs font-medium" style="border-color: var(--c-bad); color: var(--c-bad); background: color-mix(in srgb, var(--c-bad) 10%, transparent);">
-          {{ session('error') ?? $errors->first() }}
+        <div id="alert" role="alert" class="mt-4 flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm" style="background: rgb(var(--bad) / .12); border-color: rgb(var(--bad) / .55); color: rgb(var(--bad));">
+          <p class="flex-1 text-center">{{ session('error') ?? $errors->first() }}</p>
+          <button id="alert-close" type="button" class="grid h-7 w-7 shrink-0 place-items-center rounded" aria-label="Tutup pesan">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
         </div>
       @endif
 
-      <!-- Form Login -->
-      <form method="POST" action="{{ url('/login') }}" class="space-y-4">
+      <a href="{{ route('auth.google') }}" class="mt-4 flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-line bg-surface text-sm font-semibold transition hover:bg-soft">
+        <svg class="h-5 w-5" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Masuk dengan Google
+      </a>
+
+      <div class="my-5 flex items-center gap-3 text-sm text-muted" role="separator"><span class="h-px flex-1 bg-line"></span>atau<span class="h-px flex-1 bg-line"></span></div>
+
+      <form id="login-form" action="{{ route('login.post') }}" method="post" class="space-y-5">
         @csrf
 
         <div>
-          <label for="login" class="block text-xs font-semibold mb-1.5">Email atau Nomor Telepon</label>
-          <input id="login" name="login" type="text" value="{{ old('login') }}" required autofocus
-            placeholder="nama@sekolah.sch.id atau 0812..."
-            class="w-full border border-line focus:border-primary outline-none bg-bg text-ink rounded-xl px-3.5 py-2.5 text-sm transition">
+          <label for="login" class="mb-1.5 block text-sm font-semibold">Email atau Nomor HP</label>
+          <input id="login" name="login" type="text" value="{{ old('login') }}" autocomplete="username" required autofocus
+                 class="h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-text transition focus:border-primary" />
         </div>
 
         <div>
-          <label for="password" class="block text-xs font-semibold mb-1.5">Password</label>
+          <div class="mb-1.5 flex items-center justify-between">
+            <label for="password" class="text-sm font-semibold">Password</label>
+            <a href="{{ url('/forgot-password') }}" class="text-sm font-medium text-primary hover:underline">Lupa password?</a>
+          </div>
           <div class="relative">
-            <input id="password" name="password" type="password" required
-              placeholder="Masukkan password"
-              class="w-full border border-line focus:border-primary outline-none bg-bg text-ink rounded-xl px-3.5 py-2.5 pr-10 text-sm transition">
-            <button type="button" id="toggle-pw" class="absolute inset-y-0 right-3 flex items-center text-muted hover:text-ink" aria-label="Lihat Password">
-              <i id="pw-icon" class="fa-regular fa-eye text-sm"></i>
+            <input id="password" name="password" type="password" autocomplete="current-password" required
+                   class="h-11 w-full rounded-lg border border-line bg-surface pl-3 pr-11 text-sm text-text transition focus:border-primary" />
+            <button id="pw-toggle" type="button" class="absolute right-1 top-1 grid h-9 w-9 place-items-center rounded-md text-muted hover:text-text"
+                    aria-label="Tampilkan password" aria-pressed="false">
+              <i class="fa-solid fa-eye" aria-hidden="true"></i>
             </button>
           </div>
         </div>
 
-        <!-- Baris Ingat Saya & Lupa Password -->
-        <div class="flex items-center justify-between text-xs">
-          <label class="inline-flex items-center gap-2 cursor-pointer text-muted">
-            <input type="checkbox" name="remember" class="rounded border-line">
-            <span>Ingat saya</span>
-          </label>
-          <a href="{{ url('/forgot-password') }}" class="font-semibold text-primary hover:underline">
-            Lupa password?
-          </a>
-        </div>
-
-        <button type="submit" class="w-full py-2.5 bg-primary text-on text-sm font-semibold rounded-xl hover:opacity-90 transition">
+        <button type="submit" class="h-11 w-full rounded-lg bg-primary font-heading text-sm font-semibold text-on transition hover:brightness-110">
           Masuk
         </button>
       </form>
 
-      <!-- Pembatas -->
-      <div class="flex items-center gap-3 text-xs text-muted">
-        <div class="flex-1 h-px bg-line"></div>
-        <span>atau</span>
-        <div class="flex-1 h-px bg-line"></div>
-      </div>
+      <hr class="my-6 border-line" />
 
-      <!-- Tombol Masuk dengan Google -->
-      <a href="{{ url('/auth/google') }}" class="w-full py-2.5 px-4 bg-bg border border-line hover:border-primary rounded-xl flex items-center justify-center gap-2.5 text-sm font-semibold transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/>
-        </svg>
-        <span>Masuk dengan Google</span>
-      </a>
-
-      <!-- Footer Card -->
-      <p class="text-center text-xs text-muted pt-1">
-        Kendala akun? Hubungi <strong>Wali Kelas</strong> atau <strong>Admin Sekolah</strong>.
+      <p class="text-center text-sm">
+        Belum punya akun?
+        <a href="{{ route('register') }}" class="font-semibold text-primary hover:underline">Daftar</a>
       </p>
-
+      <p class="mt-4 text-center text-sm">
+        <a href="{{ url('/') }}" class="text-muted transition hover:text-text"><i class="fa-solid fa-arrow-left mr-1.5" aria-hidden="true"></i>Kembali ke beranda</a>
+      </p>
     </div>
   </main>
+@endsection
 
+@push('scripts')
   <script>
-    const THEMES = {
-      light: { bg: '#f3f8f7', surface: '#ffffff', soft: '#dcf0ec', line: '#d3e2de', ink: '#12302c', muted: '#56706c', primary: '#0f766e', on: '#ffffff', bad: '#b91c1c' },
-      dark:  { bg: '#0b1615', surface: '#12221f', soft: '#17342f', line: '#25413c', ink: '#e6f3f0', muted: '#92b2ab', primary: '#2dd4bf', on: '#042f2a', bad: '#f87171' }
-    };
-    let mode = 'light';
-
-    function applyMode(m) {
-      mode = m;
-      const root = document.documentElement.style;
-      Object.entries(THEMES[m]).forEach(([k, v]) => root.setProperty('--c-' + k, v));
-      document.documentElement.classList.toggle('dark', m === 'dark');
-      document.getElementById('theme-icon').className = m === 'dark' ? 'fa-solid fa-sun mr-1.5' : 'fa-solid fa-moon mr-1.5';
-      document.getElementById('theme-label').textContent = m === 'dark' ? 'Tema Terang' : 'Tema Gelap';
-    }
-
-    document.getElementById('theme-toggle').addEventListener('click', () => applyMode(mode === 'light' ? 'dark' : 'light'));
-    applyMode('light');
-
-    // Show / Hide Password
-    document.getElementById('toggle-pw').addEventListener('click', () => {
-      const pw = document.getElementById('password');
-      const icon = document.getElementById('pw-icon');
-      const show = pw.type === 'password';
-      pw.type = show ? 'text' : 'password';
-      icon.className = show ? 'fa-regular fa-eye-slash text-sm' : 'fa-regular fa-eye text-sm';
+    $(function () {
+      $('#alert-close').on('click', function () { $('#alert').addClass('hidden').removeClass('flex'); });
+      $('#pw-toggle').on('click', function () {
+        var show = $('#password').attr('type') === 'password';
+        $('#password').attr('type', show ? 'text' : 'password');
+        $(this).attr({ 'aria-pressed': show, 'aria-label': show ? 'Sembunyikan password' : 'Tampilkan password' })
+               .find('i').attr('class', show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye');
+      });
     });
   </script>
-</body>
-</html>
+@endpush

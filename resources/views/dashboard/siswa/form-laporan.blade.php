@@ -92,7 +92,7 @@
             <label id="dz" class="dz" for="bukti">
               <i class="fa-solid fa-cloud-arrow-up mb-2 block text-2xl" aria-hidden="true"></i>
               Tarik file ke sini atau klik untuk memilih<br /><small><span id="dz-types"></span> Maksimal 5 file, masing-masing 25 MB.</small>
-              <input id="bukti" type="file" class="sr-only" multiple aria-describedby="bukti-error" />
+              <input id="bukti" name="bukti[]" type="file" class="sr-only" multiple aria-describedby="bukti-error" />
             </label>
             <p id="bukti-error" class="err hidden"></p>
             <ul id="file-list" class="mt-3 space-y-2"></ul>
@@ -209,13 +209,15 @@
         window.scrollTo(0, 0);
       }
       $('#form').on('submit', function (e) {
-        e.preventDefault();
-        if (!check(step)) return;
-        if (step < 4) return show(step + 1);
-
+        if (!check(step)) {
+          e.preventDefault();
+          return;
+        }
+        if (step < 4) {
+          e.preventDefault();
+          return show(step + 1);
+        }
         sent = true;
-        $('#kode').text('LB-' + new Date().getFullYear() + '-' + ('00' + Math.floor(Math.random() * 900 + 100)).slice(-3));
-        $('#wizard').addClass('hidden'); $('#done').removeClass('hidden').trigger('focus'); window.scrollTo(0, 0);
       });
       var homeUrl = @json(route('siswa.home'));
       $('#back').on('click', function () { if (step === 1) location.href = homeUrl; else show(step - 1); });
