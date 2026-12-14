@@ -38,16 +38,16 @@
     </div>
   </section>
 
-  <section class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+  <section class="grid grid-cols-1 gap-6">
     <div class="card p-5 space-y-4">
       <h3 class="font-heading text-lg font-bold border-b border-line pb-3">Tambah Kelas</h3>
-      <form method="POST" action="{{ route('admin.kelas.store') }}" class="js-prevent-double space-y-3">
+      <form method="POST" action="{{ route('admin.kelas.store') }}" class="js-prevent-double grid grid-cols-1 sm:grid-cols-2 gap-2 justify-between items-end">
         @csrf
         <div>
-          <label for="k-nama" class="lbl">Nama Kelas</label>
+          <label for="k-nama" class="lbl ">Nama Kelas</label>
           <input id="k-nama" name="nama_kelas" type="text" value="{{ old('nama_kelas') }}" class="fld @error('nama_kelas') is-invalid @enderror" placeholder="Contoh: X RPL 1" required maxlength="255" />
         </div>
-        <button type="submit" class="btn bg-primary text-on w-full" data-loading-text="Menyimpan...">
+        <button type="submit" class="btn bg-primary text-on text-sm w-full" data-loading-text="Menyimpan...">
           <i class="fa-solid fa-plus" aria-hidden="true"></i>Simpan Kelas
         </button>
       </form>

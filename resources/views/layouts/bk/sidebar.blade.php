@@ -39,7 +39,7 @@
       </li>
       <li>
         <a href="{{ route('guru.bk.sos.index') }}" class="flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm font-medium {{ request()->routeIs('guru.bk.sos.*', 'guru.bk.konseling.*') ? 'border-f-accent bg-f-accent/10 text-f-accent' : 'border-transparent text-f-muted hover:bg-f-line/40 hover:text-f-text' }}" @if(request()->routeIs('guru.bk.sos.*', 'guru.bk.konseling.*')) aria-current="page" @endif>
-          <i class="fa-solid fa-comments fa-lg w-5 text-center" aria-hidden="true"></i>Konseling &amp; SOS
+          <i class="fa-solid fa-bell fa-lg w-5 text-center" aria-hidden="true"></i>Log SOS
         </a>
       </li>
       <li>

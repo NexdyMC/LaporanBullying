@@ -17,9 +17,9 @@ class KategoriSeeder extends Seeder
         $categories = [
             'Fisik',
             'Verbal',
-            'Sosial / Pengucilan',
-            'Siber (Cyberbullying)',
-            'Pemalakan / Pemerasan',
+            'Sosial',
+            'Siber',
+            'Pemalakan',
             'Pelecehan',
         ];
 

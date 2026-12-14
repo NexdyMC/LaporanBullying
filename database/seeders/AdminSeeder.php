@@ -16,9 +16,9 @@ class AdminSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@gmail.com'],
             [
-                'name' => 'febri',
+                'name' => 'Febri Pratama',
                 'no_telepon' => '082125689760',
-                'password' => '1234',
+                'password' => '1234nxyz',
                 'role' => 'admin',
                 'nomor_induk' => 'ADM001',
                 'email_verified_at' => now(),

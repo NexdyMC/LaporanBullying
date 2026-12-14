@@ -162,7 +162,9 @@
                 Role <i class="fa-solid {{ $sortIcon('role') }}" aria-hidden="true"></i>
               </a>
             </th>
-            <th scope="col" class="px-5 py-3 text-right">Aksi</th>
+            <th scope="col" class="px-3 py-3 text-center">Edit</th>
+            <th scope="col" class="px-3 py-3 text-center">Password</th>
+            <th scope="col" class="px-5 py-3 text-center">Hapus</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-line font-medium">
@@ -180,38 +182,42 @@
               <td class="px-3 py-3.5">
                 <span class="bd {{ $roleClasses[$user->role] ?? 's-diproses' }}">{{ $roleLabels[$user->role] ?? $user->role }}</span>
               </td>
-              <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                <div class="inline-flex flex-wrap justify-end gap-1.5">
-                  <button type="button"
-                          class="btn-edit btn btn-line h-9 px-3 text-xs"
-                          data-url="{{ route('admin.pengguna.update', $user) }}"
-                          data-name="{{ $user->name }}"
-                          data-email="{{ $user->email }}"
-                          data-telepon="{{ $user->no_telepon }}"
-                          data-induk="{{ $user->nomor_induk }}"
-                          data-role="{{ $user->role }}"
-                          data-kelas="{{ $user->kelas_id }}">
-                    <i class="fa-solid fa-pen" aria-hidden="true"></i>Edit
-                  </button>
-                  <button type="button"
-                          class="btn-reset-pw btn btn-line h-9 px-3 text-xs"
-                          data-url="{{ route('admin.pengguna.reset-password', $user) }}"
-                          data-name="{{ $user->name }}">
-                    <i class="fa-solid fa-key" aria-hidden="true"></i>Password
-                  </button>
-                  @if ($user->id !== auth()->id())
-                    <form method="POST" action="{{ route('admin.pengguna.destroy', $user) }}" class="inline js-confirm-submit" data-confirm="Hapus akun &quot;{{ $user->name }}&quot;? Tindakan ini tidak dapat dibatalkan.">
-                      @csrf
-                      @method('DELETE')
-                      <button type="submit" class="btn btn-bad h-9 px-3 text-xs"><i class="fa-solid fa-trash" aria-hidden="true"></i>Hapus</button>
-                    </form>
-                  @endif
-                </div>
+              <td class="whitespace-nowrap px-3 py-3.5 text-center">
+                <button type="button"
+                        class="btn-edit btn btn-line h-9 px-3 text-xs"
+                        data-url="{{ route('admin.pengguna.update', $user) }}"
+                        data-name="{{ $user->name }}"
+                        data-email="{{ $user->email }}"
+                        data-telepon="{{ $user->no_telepon }}"
+                        data-induk="{{ $user->nomor_induk }}"
+                        data-role="{{ $user->role }}"
+                        data-kelas="{{ $user->kelas_id }}">
+                  <i class="fa-solid fa-pen" aria-hidden="true"></i>Edit
+                </button>
+              </td>
+              <td class="whitespace-nowrap px-3 py-3.5 text-center">
+                <button type="button"
+                        class="btn-reset-pw btn btn-line h-9 px-3 text-xs"
+                        data-url="{{ route('admin.pengguna.reset-password', $user) }}"
+                        data-name="{{ $user->name }}">
+                  <i class="fa-solid fa-key" aria-hidden="true"></i>Password
+                </button>
+              </td>
+              <td class="whitespace-nowrap px-5 py-3.5 text-center">
+                @if ($user->id !== auth()->id() && $user->role !== 'admin')
+                  <form method="POST" action="{{ route('admin.pengguna.destroy', $user) }}" class="inline js-confirm-submit" data-confirm="Hapus akun &quot;{{ $user->name }}&quot;? Tindakan ini tidak dapat dibatalkan.">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-bad h-9 px-3 text-xs"><i class="fa-solid fa-trash" aria-hidden="true"></i>Hapus</button>
+                  </form>
+                @else
+                  <span class="text-xs text-muted">-</span>
+                @endif
               </td>
             </tr>
           @empty
             <tr>
-              <td colspan="6" class="px-5 py-10 text-center text-muted">Tidak ada pengguna ditemukan.</td>
+              <td colspan="8" class="px-5 py-10 text-center text-muted">Tidak ada pengguna ditemukan.</td>
             </tr>
           @endforelse
         </tbody>

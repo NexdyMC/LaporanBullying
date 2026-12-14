@@ -14,44 +14,11 @@ class SosController extends Controller
 {
     public function index(): View
     {
-        $kasusList = DB::table('laporan')
-            ->leftJoin('users as korban', 'laporan.korban_id', '=', 'korban.id')
-            ->leftJoin('kelas', 'korban.kelas_id', '=', 'kelas.id')
-            ->select(
-                'laporan.id',
-                'laporan.status',
-                'korban.name as korban_nama',
-                'kelas.nama_kelas as korban_kelas'
-            )
-            ->orderByDesc('laporan.updated_at')
+        $sosLogs = SosAlert::with(['user.kelas', 'diakhiriOleh'])
+            ->latest()
             ->get();
 
-        $jadwalList = DB::table('tindak_lanjut')
-            ->join('laporan', 'tindak_lanjut.laporan_id', '=', 'laporan.id')
-            ->leftJoin('users as korban', 'laporan.korban_id', '=', 'korban.id')
-            ->leftJoin('kelas', 'korban.kelas_id', '=', 'kelas.id')
-            ->leftJoin('users as bk', 'tindak_lanjut.guru_bk_id', '=', 'bk.id')
-            ->where('tindak_lanjut.jenis', 'Konseling')
-            ->select(
-                'tindak_lanjut.id',
-                'tindak_lanjut.laporan_id',
-                'tindak_lanjut.tanggal',
-                'tindak_lanjut.catatan',
-                'korban.name as korban_nama',
-                'kelas.nama_kelas as korban_kelas',
-                'bk.name as guru_bk_nama'
-            )
-            ->orderByDesc('tindak_lanjut.tanggal')
-            ->orderByDesc('tindak_lanjut.id')
-            ->get();
-
-        $guruBkContacts = DB::table('users')
-            ->where('role', 'guru_bk')
-            ->select('id', 'name', 'email', 'no_telepon')
-            ->orderBy('name')
-            ->get();
-
-        return view('dashboard.guru_bk.konseling-sos', compact('kasusList', 'jadwalList', 'guruBkContacts'));
+        return view('dashboard.guru_bk.konseling-sos', compact('sosLogs'));
     }
 
     public function store(Request $request): RedirectResponse

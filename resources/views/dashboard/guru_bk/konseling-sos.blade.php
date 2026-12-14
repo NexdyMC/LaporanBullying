@@ -1,148 +1,120 @@
-@extends('layouts.guru_bk', ['pageTitle' => 'Konseling & SOS', 'roleLabel' => 'Guru BK'])
+@extends('layouts.guru_bk', ['pageTitle' => 'Log SOS', 'roleLabel' => 'Guru BK'])
 
-@section('title', 'Konseling & SOS | LaporBullying')
+@section('title', 'Log SOS | LaporBullying')
 
 @section('bk_content')
-  <!-- [Header Card Nama Halaman] -->
+  @php
+    $totalSos = $sosLogs->count();
+    $aktifSos = $sosLogs->where('status', 'aktif')->count();
+    $selesaiSos = $sosLogs->where('status', 'selesai')->count();
+  @endphp
+
+  <!-- [Header Card] -->
   <section class="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
     <div class="flex items-start gap-4">
-      <span class="tile s-diproses"><i class="fa-solid fa-comments" aria-hidden="true"></i></span>
+      <span class="tile s-ditolak"><i class="fa-solid fa-bell" aria-hidden="true"></i></span>
       <div>
-        <h2 class="font-heading text-xl font-bold">Konseling &amp; Jadwal Piket SOS</h2>
-        <p class="mt-0.5 text-xs text-muted sm:text-sm">Atur jadwal sesi konseling siswa dan pantau kontak darurat Guru BK dari database.</p>
+        <h2 class="font-heading text-xl font-bold">Riwayat Log SOS</h2>
+        <p class="mt-0.5 text-xs text-muted sm:text-sm">Catatan seluruh peringatan darurat SOS dari siswa beserta lokasi dan status penanganannya.</p>
       </div>
     </div>
-    <div class="shrink-0">
-      <span class="bd s-selesai"><i class="fa-solid fa-bell" aria-hidden="true"></i>{{ $guruBkContacts->count() }} Guru BK Terdaftar</span>
+    <div class="flex shrink-0 flex-wrap items-center gap-2">
+      <span class="rounded-full border border-line bg-bg px-3 py-1.5 text-xs font-semibold">
+        Total: {{ $totalSos }}
+      </span>
+      <span class="rounded-full border border-[rgb(var(--bad)/.4)] bg-[rgb(var(--bad)/.12)] px-3 py-1.5 text-xs font-semibold text-[rgb(var(--bad))]">
+        Aktif: {{ $aktifSos }}
+      </span>
+      <span class="rounded-full border border-[rgb(var(--ok)/.4)] bg-[rgb(var(--ok)/.12)] px-3 py-1.5 text-xs font-semibold text-[rgb(var(--ok))]">
+        Selesai: {{ $selesaiSos }}
+      </span>
     </div>
   </section>
 
-  <!-- [Content Utama: Kalender & Tambah Jadwal (Kiri) + Daftar Jadwal & Kontak SOS (Kanan)] -->
-  <section class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-    <!-- Kalender Mini + Form Jadwal -->
-    <div class="space-y-6">
-      <div class="card space-y-3 p-5">
-        <div class="flex items-center justify-between">
-          <h3 id="cal-month" class="font-heading text-base font-bold">{{ now()->translatedFormat('F Y') }}</h3>
-          <span class="text-xs text-muted">Jadwal Konseling</span>
-        </div>
-        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-muted" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));">
-          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
-        </div>
-        <div id="cal-grid" class="grid grid-cols-7 gap-1 text-center text-xs" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));"></div>
+  <!-- [Tabel Log SOS] -->
+  <section class="card overflow-hidden">
+    <div class="flex flex-col gap-3 border-b border-line p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h3 class="font-heading text-base font-bold">Daftar Peringatan Darurat</h3>
+        <p class="text-xs text-muted">Diurutkan dari kejadian paling baru.</p>
       </div>
-
-      <div class="card space-y-4 p-5">
-        <h3 class="font-heading text-base font-bold">Tambah Jadwal Konseling</h3>
-        <form method="POST" action="{{ route('guru.bk.konseling.store') }}" class="space-y-3">
-          @csrf
-          <div>
-            <label for="j-kasus" class="lbl">Siswa / Kasus</label>
-            <select id="j-kasus" name="laporan_id" class="fld" required>
-              @forelse ($kasusList as $ks)
-                <option value="{{ $ks->id }}">
-                  #LPR-{{ str_pad((string) $ks->id, 3, '0', STR_PAD_LEFT) }} &mdash; {{ $ks->korban_nama ?? '-' }} ({{ $ks->korban_kelas ?? '-' }})
-                </option>
-              @empty
-                <option value="">Belum ada data laporan</option>
-              @endforelse
-            </select>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="j-tgl" class="lbl">Tanggal</label>
-              <input id="j-tgl" name="tanggal" type="date" class="fld" value="{{ date('Y-m-d') }}" required />
-            </div>
-            <div>
-              <label for="j-jam" class="lbl">Jam</label>
-              <input id="j-jam" name="jam" type="time" class="fld" value="09:00" />
-            </div>
-          </div>
-          <div>
-            <label for="j-catatan" class="lbl">Catatan / Lokasi</label>
-            <textarea id="j-catatan" name="catatan" rows="2" class="fld" placeholder="Contoh: Ruang BK 1 — sesi konseling awal"></textarea>
-          </div>
-          <button type="submit" class="btn w-full bg-primary text-on" @disabled($kasusList->isEmpty())>
-            <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>Simpan Jadwal
-          </button>
-        </form>
+      <div class="relative w-full sm:w-64">
+        <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted" aria-hidden="true"></i>
+        <input id="sos-search" type="search" placeholder="Cari siswa, kelas, lokasi..." class="fld pl-9 text-xs" />
       </div>
     </div>
 
-    <!-- Daftar Jadwal Konseling & Kontak Piket SOS -->
-    <div class="space-y-6 lg:col-span-2">
-      <div class="card space-y-4 p-5 sm:p-6">
-        <div class="flex items-center justify-between border-b border-line pb-3">
-          <h3 class="font-heading text-lg font-bold">Daftar Jadwal Konseling</h3>
-          <span class="text-xs font-semibold text-primary">{{ $jadwalList->count() }} jadwal</span>
-        </div>
-        <ul class="space-y-3">
-          @forelse ($jadwalList as $j)
-            <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-bg p-4">
-              <div class="space-y-0.5">
-                <p class="font-heading text-sm font-bold">
-                  #LPR-{{ str_pad((string) $j->laporan_id, 3, '0', STR_PAD_LEFT) }} &mdash; {{ $j->korban_nama ?? '-' }} ({{ $j->korban_kelas ?? '-' }})
-                </p>
-                <p class="text-xs text-muted">
-                  <i class="fa-regular fa-calendar mr-1.5 text-primary" aria-hidden="true"></i>{{ $j->tanggal }} &middot; {{ $j->guru_bk_nama ?? 'Guru BK' }}
-                </p>
-                @if ($j->catatan)
-                  <p class="text-xs">{{ $j->catatan }}</p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead class="border-b border-line bg-bg/60 text-[11px] uppercase tracking-wider text-muted">
+          <tr>
+            <th class="px-4 py-3 font-semibold">#</th>
+            <th class="px-4 py-3 font-semibold">Siswa</th>
+            <th class="px-4 py-3 font-semibold">Kelas</th>
+            <th class="px-4 py-3 font-semibold">Lokasi</th>
+            <th class="px-4 py-3 font-semibold">Status</th>
+            <th class="px-4 py-3 font-semibold">Diakhiri Oleh</th>
+            <th class="px-4 py-3 font-semibold">Waktu Dikirim</th>
+            <th class="px-4 py-3 font-semibold">Waktu Selesai</th>
+          </tr>
+        </thead>
+        <tbody id="sos-tbody" class="divide-y divide-line">
+          @forelse ($sosLogs as $idx => $log)
+            @php
+              $isAktif = $log->status === 'aktif';
+              $siswaNama = $log->user?->name ?? 'Siswa';
+              $siswaKelas = $log->user?->kelas?->nama_kelas ?? '-';
+              $lokasi = $log->lokasi ?: 'Lokasi belum dipilih';
+              $diakhiri = $log->diakhiriOleh?->name ?? ($isAktif ? '-' : 'Sistem');
+            @endphp
+            <tr class="sos-row hover:bg-bg/50 transition" data-search="{{ strtolower($siswaNama . ' ' . $siswaKelas . ' ' . $lokasi . ' ' . $log->status) }}">
+              <td class="px-4 py-3 font-mono text-xs text-muted">{{ $idx + 1 }}</td>
+              <td class="px-4 py-3 font-semibold text-ink">{{ $siswaNama }}</td>
+              <td class="px-4 py-3 text-muted">{{ $siswaKelas }}</td>
+              <td class="px-4 py-3">
+                <span class="inline-flex items-center gap-1.5 text-ink">
+                  <i class="fa-solid fa-location-dot text-xs text-[rgb(var(--bad))]" aria-hidden="true"></i>
+                  {{ $lokasi }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                @if ($isAktif)
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-[rgb(var(--bad)/.15)] px-2.5 py-1 text-[11px] font-bold text-[rgb(var(--bad))]">
+                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-[rgb(var(--bad))]"></span>Aktif
+                  </span>
+                @else
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-[rgb(var(--ok)/.15)] px-2.5 py-1 text-[11px] font-bold text-[rgb(var(--ok))]">
+                    <i class="fa-solid fa-check text-[10px]" aria-hidden="true"></i>Selesai
+                  </span>
                 @endif
-              </div>
-              <span class="bd s-diproses">Terjadwal</span>
-            </li>
+              </td>
+              <td class="px-4 py-3 text-muted">{{ $diakhiri }}</td>
+              <td class="px-4 py-3 text-xs text-muted">{{ $log->created_at?->format('d M Y, H:i') ?? '-' }}</td>
+              <td class="px-4 py-3 text-xs text-muted">{{ $log->ended_at?->format('d M Y, H:i') ?? '-' }}</td>
+            </tr>
           @empty
-            <li class="rounded-xl border border-line bg-bg p-6 text-center text-xs text-muted">Belum ada jadwal konseling di database.</li>
+            <tr>
+              <td colspan="8" class="px-4 py-10 text-center text-sm text-muted">
+                Belum ada riwayat peringatan SOS di database.
+              </td>
+            </tr>
           @endforelse
-        </ul>
-      </div>
-
-      <div class="card space-y-3 p-5 sm:p-6">
-        <h3 class="font-heading text-base font-bold">
-          <i class="fa-solid fa-phone-volume mr-2 text-[rgb(var(--bad))]" aria-hidden="true"></i>Kontak Piket SOS Guru BK
-        </h3>
-        <div class="divide-y divide-line">
-          @forelse ($guruBkContacts as $bk)
-            <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs sm:text-sm">
-              <div>
-                <p class="font-semibold">{{ $bk->name }}</p>
-                <p class="text-xs text-muted">{{ $bk->email }}</p>
-              </div>
-              <span class="font-heading font-semibold text-primary">{{ $bk->no_telepon ?: 'Belum diisi' }}</span>
-            </div>
-          @empty
-            <p class="py-2 text-xs text-muted">Belum ada akun Guru BK terdaftar.</p>
-          @endforelse
-        </div>
-      </div>
+        </tbody>
+      </table>
     </div>
   </section>
 @endsection
 
 @push('scripts')
-  <script>
-    $(function () {
-      var jadwalDates = @json($jadwalList->pluck('tanggal')->values()->all());
-      var now = new Date();
-      var y = now.getFullYear(), m = now.getMonth();
-      var firstDay = new Date(y, m, 1).getDay();
-      var daysInMonth = new Date(y, m + 1, 0).getDate();
-      var ymPrefix = y + '-' + String(m + 1).padStart(2, '0') + '-';
-
-      var bookedDays = $.map(jadwalDates, function (d) {
-        return d && d.indexOf(ymPrefix) === 0 ? Number(d.split('-')[2]) : null;
+<script>
+  $(function () {
+    $('#sos-search').on('input', function () {
+      var q = $.trim($(this).val()).toLowerCase();
+      $('#sos-tbody .sos-row').each(function () {
+        var text = $(this).data('search') || '';
+        $(this).toggle(!q || text.indexOf(q) !== -1);
       });
-
-      var html = '';
-      for (var i = 0; i < firstDay; i++) html += '<span></span>';
-      for (var d = 1; d <= daysInMonth; d++) {
-        var isToday = d === now.getDate();
-        var hasEvent = bookedDays.indexOf(d) > -1;
-        var cls = isToday ? 'bg-primary text-on font-bold' : hasEvent ? 'bg-soft text-primary font-semibold' : 'hover:bg-soft/60';
-        html += '<span class="grid h-8 place-items-center rounded-lg ' + cls + '">' + d + '</span>';
-      }
-      $('#cal-grid').html(html);
     });
-  </script>
+  });
+</script>
 @endpush
