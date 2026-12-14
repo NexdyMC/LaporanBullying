@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
@@ -51,10 +52,26 @@ class AuthController extends Controller
     public function handleGoogleCallback(Request $request): RedirectResponse
     {
         try {
-            $googleUser = Socialite::driver('google')->user();
-        } catch (\Throwable) {
+            $googleUser = Socialite::driver('google')
+                ->setHttpClient(new \GuzzleHttp\Client([
+                    'curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4],
+                ]))
+                ->user();
+        } catch (\Throwable $e) {
+            $errorType = $e::class;
+            $errorMessage = $e->getMessage();
+
+            Log::error('Google OAuth callback error', [
+                'type' => $errorType,
+                'message' => $errorMessage,
+            ]);
+
+            $detail = config('app.debug')
+                ? " ({$errorType}: {$errorMessage})"
+                : '';
+
             return redirect()->route('login')
-                ->with('error', 'Gagal masuk dengan Google. Silakan coba lagi.');
+                ->with('error', 'Gagal masuk dengan Google. Silakan coba lagi.'.$detail);
         }
 
         $user = User::where('email', $googleUser->getEmail())->first();

@@ -1,29 +1,29 @@
-@extends('layouts.staff', ['pageTitle' => 'Konseling & SOS', 'roleLabel' => 'Guru BK'])
+@extends('layouts.guru_bk', ['pageTitle' => 'Konseling & SOS', 'roleLabel' => 'Guru BK'])
 
 @section('title', 'Konseling & SOS | LaporBullying')
 
-@section('staff_content')
+@section('bk_content')
   <!-- [Header Card Nama Halaman] -->
   <section class="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
     <div class="flex items-start gap-4">
       <span class="tile s-diproses"><i class="fa-solid fa-comments" aria-hidden="true"></i></span>
       <div>
         <h2 class="font-heading text-xl font-bold">Konseling &amp; Jadwal Piket SOS</h2>
-        <p class="mt-0.5 text-xs text-muted sm:text-sm">Atur jadwal sesi konseling siswa dan status piket darurat SOS hari ini.</p>
+        <p class="mt-0.5 text-xs text-muted sm:text-sm">Atur jadwal sesi konseling siswa dan pantau kontak darurat Guru BK dari database.</p>
       </div>
     </div>
     <div class="shrink-0">
-      <span class="bd s-selesai"><i class="fa-solid fa-bell" aria-hidden="true"></i>Piket SOS Aktif</span>
+      <span class="bd s-selesai"><i class="fa-solid fa-bell" aria-hidden="true"></i>{{ $guruBkContacts->count() }} Guru BK Terdaftar</span>
     </div>
   </section>
 
-  <!-- [Content Utama: Kalender & Tambah Jadwal (Kiri) + Daftar Jadwal Konseling & Piket SOS (Kanan)] -->
+  <!-- [Content Utama: Kalender & Tambah Jadwal (Kiri) + Daftar Jadwal & Kontak SOS (Kanan)] -->
   <section class="grid grid-cols-1 gap-6 lg:grid-cols-3">
     <!-- Kalender Mini + Form Jadwal -->
     <div class="space-y-6">
-      <div class="card p-5 space-y-3">
+      <div class="card space-y-3 p-5">
         <div class="flex items-center justify-between">
-          <h3 id="cal-month" class="font-heading text-base font-bold">Desember 2026</h3>
+          <h3 id="cal-month" class="font-heading text-base font-bold">{{ now()->translatedFormat('F Y') }}</h3>
           <span class="text-xs text-muted">Jadwal Konseling</span>
         </div>
         <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-muted" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));">
@@ -32,70 +32,107 @@
         <div id="cal-grid" class="grid grid-cols-7 gap-1 text-center text-xs" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));"></div>
       </div>
 
-      <div class="card p-5 space-y-4">
+      <div class="card space-y-4 p-5">
         <h3 class="font-heading text-base font-bold">Tambah Jadwal Konseling</h3>
-        <form id="form-jadwal" class="space-y-3">
+        <form method="POST" action="{{ route('guru.bk.konseling.store') }}" class="space-y-3">
+          @csrf
           <div>
-            <label for="j-siswa" class="lbl">Siswa / Kasus</label>
-            <input id="j-siswa" type="text" class="fld" placeholder="Contoh: Febri Pratama (LB-2026-021)" required />
+            <label for="j-kasus" class="lbl">Siswa / Kasus</label>
+            <select id="j-kasus" name="laporan_id" class="fld" required>
+              @forelse ($kasusList as $ks)
+                <option value="{{ $ks->id }}">
+                  #LPR-{{ str_pad((string) $ks->id, 3, '0', STR_PAD_LEFT) }} &mdash; {{ $ks->korban_nama ?? '-' }} ({{ $ks->korban_kelas ?? '-' }})
+                </option>
+              @empty
+                <option value="">Belum ada data laporan</option>
+              @endforelse
+            </select>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="j-tgl" class="lbl">Tanggal</label>
-              <input id="j-tgl" type="date" class="fld" required />
+              <input id="j-tgl" name="tanggal" type="date" class="fld" value="{{ date('Y-m-d') }}" required />
             </div>
             <div>
               <label for="j-jam" class="lbl">Jam</label>
-              <input id="j-jam" type="time" class="fld" value="09:00" required />
+              <input id="j-jam" name="jam" type="time" class="fld" value="09:00" />
             </div>
           </div>
-          <button type="submit" class="btn bg-primary text-on w-full"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>Simpan Jadwal</button>
+          <div>
+            <label for="j-catatan" class="lbl">Catatan / Lokasi</label>
+            <textarea id="j-catatan" name="catatan" rows="2" class="fld" placeholder="Contoh: Ruang BK 1 — sesi konseling awal"></textarea>
+          </div>
+          <button type="submit" class="btn w-full bg-primary text-on" @disabled($kasusList->isEmpty())>
+            <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>Simpan Jadwal
+          </button>
         </form>
       </div>
     </div>
 
-    <!-- Daftar Jadwal Konseling & Pengaturan Piket SOS -->
+    <!-- Daftar Jadwal Konseling & Kontak Piket SOS -->
     <div class="space-y-6 lg:col-span-2">
-      <div class="card p-5 sm:p-6 space-y-4">
+      <div class="card space-y-4 p-5 sm:p-6">
         <div class="flex items-center justify-between border-b border-line pb-3">
           <h3 class="font-heading text-lg font-bold">Daftar Jadwal Konseling</h3>
-          <span id="jml-jadwal" class="text-xs font-semibold text-primary">0 jadwal</span>
+          <span class="text-xs font-semibold text-primary">{{ $jadwalList->count() }} jadwal</span>
         </div>
-        <ul id="jadwal-list" class="space-y-3"></ul>
+        <ul class="space-y-3">
+          @forelse ($jadwalList as $j)
+            <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-bg p-4">
+              <div class="space-y-0.5">
+                <p class="font-heading text-sm font-bold">
+                  #LPR-{{ str_pad((string) $j->laporan_id, 3, '0', STR_PAD_LEFT) }} &mdash; {{ $j->korban_nama ?? '-' }} ({{ $j->korban_kelas ?? '-' }})
+                </p>
+                <p class="text-xs text-muted">
+                  <i class="fa-regular fa-calendar mr-1.5 text-primary" aria-hidden="true"></i>{{ $j->tanggal }} &middot; {{ $j->guru_bk_nama ?? 'Guru BK' }}
+                </p>
+                @if ($j->catatan)
+                  <p class="text-xs">{{ $j->catatan }}</p>
+                @endif
+              </div>
+              <span class="bd s-diproses">Terjadwal</span>
+            </li>
+          @empty
+            <li class="rounded-xl border border-line bg-bg p-6 text-center text-xs text-muted">Belum ada jadwal konseling di database.</li>
+          @endforelse
+        </ul>
       </div>
 
-      <div class="card p-5 sm:p-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h3 class="font-heading text-base font-bold"><i class="fa-solid fa-phone-volume mr-2 text-[rgb(var(--bad))]" aria-hidden="true"></i>Kontak Piket SOS Hari Ini</h3>
-          <p class="mt-1 text-xs text-muted">Nomor WhatsApp Guru BK piket yang ditampilkan ke siswa saat darurat: <b>0812 0000 0000</b></p>
+      <div class="card space-y-3 p-5 sm:p-6">
+        <h3 class="font-heading text-base font-bold">
+          <i class="fa-solid fa-phone-volume mr-2 text-[rgb(var(--bad))]" aria-hidden="true"></i>Kontak Piket SOS Guru BK
+        </h3>
+        <div class="divide-y divide-line">
+          @forelse ($guruBkContacts as $bk)
+            <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs sm:text-sm">
+              <div>
+                <p class="font-semibold">{{ $bk->name }}</p>
+                <p class="text-xs text-muted">{{ $bk->email }}</p>
+              </div>
+              <span class="font-heading font-semibold text-primary">{{ $bk->no_telepon ?: 'Belum diisi' }}</span>
+            </div>
+          @empty
+            <p class="py-2 text-xs text-muted">Belum ada akun Guru BK terdaftar.</p>
+          @endforelse
         </div>
-        <button type="button" id="toggle-piket" class="btn btn-line shrink-0">Ubah Status Piket</button>
       </div>
     </div>
   </section>
-
-  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 z-[80] hidden max-w-[90vw] -translate-x-1/2 rounded-xl border border-line bg-surface px-4 py-3 text-sm shadow-xl"></div>
 @endsection
 
 @push('scripts')
   <script>
-  $(function () {
-    function esc(s) { return $('<div>').text(s == null ? '' : s).html(); }
-
-    var JADWAL = [
-      { siswa: 'M. Rizal (LB-2026-017)', tgl: '2026-12-14', jam: '09:00', ruang: 'Ruang BK 1', st: 'Terjadwal' },
-      { siswa: 'Salsa Amelia (LB-2026-014)', tgl: '2026-12-15', jam: '10:30', ruang: 'Ruang Mediasi', st: 'Terjadwal' }
-    ];
-
-    var today = new Date().toISOString().slice(0, 10);
-    $('#j-tgl').val(today);
-
-    function renderCalendar() {
+    $(function () {
+      var jadwalDates = @json($jadwalList->pluck('tanggal')->values()->all());
       var now = new Date();
       var y = now.getFullYear(), m = now.getMonth();
       var firstDay = new Date(y, m, 1).getDay();
       var daysInMonth = new Date(y, m + 1, 0).getDate();
-      var bookedDays = $.map(JADWAL, function (j) { return Number(j.tgl.split('-')[2]); });
+      var ymPrefix = y + '-' + String(m + 1).padStart(2, '0') + '-';
+
+      var bookedDays = $.map(jadwalDates, function (d) {
+        return d && d.indexOf(ymPrefix) === 0 ? Number(d.split('-')[2]) : null;
+      });
 
       var html = '';
       for (var i = 0; i < firstDay; i++) html += '<span></span>';
@@ -106,44 +143,6 @@
         html += '<span class="grid h-8 place-items-center rounded-lg ' + cls + '">' + d + '</span>';
       }
       $('#cal-grid').html(html);
-    }
-
-    function renderList() {
-      $('#jml-jadwal').text(JADWAL.length + ' jadwal');
-      $('#jadwal-list').html($.map(JADWAL, function (j) {
-        return '<li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-bg p-4">' +
-          '<div>' +
-            '<p class="font-heading text-sm font-bold">' + esc(j.siswa) + '</p>' +
-            '<p class="mt-0.5 text-xs text-muted"><i class="fa-regular fa-calendar mr-1.5 text-primary" aria-hidden="true"></i>' + esc(j.tgl) + ' · ' + esc(j.jam) + ' WIB · ' + esc(j.ruang) + '</p>' +
-          '</div>' +
-          '<span class="bd s-diproses">' + esc(j.st) + '</span>' +
-          '</li>';
-      }).join(''));
-    }
-
-    renderCalendar();
-    renderList();
-
-    $('#form-jadwal').on('submit', function (e) {
-      e.preventDefault();
-      var siswa = $.trim($('#j-siswa').val());
-      var tgl = $('#j-tgl').val();
-      var jam = $('#j-jam').val();
-      if (!siswa || !tgl || !jam) return;
-
-      JADWAL.unshift({ siswa: siswa, tgl: tgl, jam: jam, ruang: 'Ruang BK 1', st: 'Terjadwal' });
-      $('#j-siswa').val('');
-      renderCalendar();
-      renderList();
-      toast('Jadwal konseling untuk ' + siswa + ' berhasil ditambahkan.');
     });
-
-    $('#toggle-piket').on('click', function () {
-      toast('Status piket SOS diperbarui (demo).');
-    });
-
-    var tt;
-    function toast(msg) { $('#toast').text(msg).removeClass('hidden'); clearTimeout(tt); tt = setTimeout(function () { $('#toast').addClass('hidden'); }, 3500); }
-  });
   </script>
 @endpush

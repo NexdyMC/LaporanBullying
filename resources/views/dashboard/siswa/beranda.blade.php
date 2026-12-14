@@ -17,7 +17,7 @@
         <div>
           <p class="flex items-center gap-2 text-sm font-medium"><i id="greet-icon" class="fa-solid fa-sun" aria-hidden="true"></i><span id="clock"></span></p>
           <h1 id="greet" class="mt-2 font-heading text-3xl font-bold tracking-tight sm:text-4xl"></h1>
-          <p class="mt-2 max-w-xl text-sm text-text/80 sm:text-base">Kelas X RPL 1 - Ruang aman untuk melapor dan memantau perkembangan kasus.</p>
+          <p class="mt-2 max-w-xl text-sm text-text/80 sm:text-base">Kelas {{ $kelasNama }} - Ruang aman untuk melapor dan memantau perkembangan kasus.</p>
         </div>
         <dl id="stats" class="grid grid-cols-3 gap-3"></dl>
       </div>
@@ -58,10 +58,10 @@
     </section>
 
     <!-- 6. Artikel -->
-    <section class="reveal" aria-labelledby="t-artikel">
+    <!-- <section class="reveal" aria-labelledby="t-artikel">
       <h2 id="t-artikel" class="font-heading text-xl font-semibold"><i class="fa-solid fa-book-open mr-2 text-primary" aria-hidden="true"></i>Artikel Edukasi</h2>
       <div id="artikel-wrap" class="mt-4 grid gap-4 md:grid-cols-3"></div>
-    </section>
+    </section> -->
   </main>
 
   @include('partials.siswa-footer')
@@ -92,7 +92,7 @@ $(function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ================= DATA CONTOH (ganti dengan data server) ================= */
-  var USER = { name: @json(auth()->user()->name ?? 'Febri Pratama'), kelas: 'X RPL 1' };
+  var USER = { name: @json(auth()->user()->name ?? 'Siswa'), kelas: @json($kelasNama) };
   var STAGES = [
     { k: 'diterima', t: 'Diterima', i: 'fa-inbox' },
     { k: 'ditinjau', t: 'Ditinjau', i: 'fa-magnifying-glass' },
@@ -108,20 +108,17 @@ $(function () {
   var STATUS = {
     diterima: ['Diterima', 'fa-inbox'],
     ditinjau: ['Ditinjau', 'fa-magnifying-glass'],
+    diverifikasi: ['Diverifikasi', 'fa-magnifying-glass'],
     diproses: ['Diproses', 'fa-gears'],
     selesai: ['Selesai', 'fa-circle-check'],
     ditolak: ['Ditolak', 'fa-ban']
   };
-  var reports = [
-    { id: 'LB-2026-014', date: ago(1),  korban: USER.name,        terlapor: 'R.A. (X TKJ 2)', kat: 'Verbal', status: 'diproses' },
-    { id: 'LB-2026-011', date: ago(7),  korban: 'D.S. (X RPL 2)', terlapor: 'G.P. (X RPL 3)', kat: 'Siber',  status: 'selesai', evaluated: false },
-    { id: 'LB-2026-007', date: ago(19), korban: USER.name,        terlapor: 'Tidak diketahui', kat: 'Fisik', status: 'ditolak' }
-  ];
-  var TODAY = [
-    { t: '07:45', i: 'fa-user-pen', x: 'Wali Kelas menambahkan catatan observasi pada LB-2026-014.' },
-    { t: '09:30', i: 'fa-magnifying-glass', x: 'Guru BK meninjau bukti dan menyatakan laporan valid.' },
-    { t: '10:05', i: 'fa-handshake-angle', x: 'Tindak lanjut dicatat: jadwal konseling.' }
-  ];
+  var reports = $.map(@json($reports), function (r) {
+    r.date = r.date ? new Date(r.date) : new Date();
+    if (r.status === 'diverifikasi') r.status = 'ditinjau';
+    return r;
+  });
+  var TODAY = @json($todayUpdates);
   var ACTIONS = [
     { i: 'fa-pen-to-square', cls: 'ico-primary', t: 'Buat Laporan', d: 'Laporkan perundungan sebagai korban atau saksi. Identitasmu bisa dirahasiakan.', b: 'Buat Laporan', href: @json(route('siswa.laporan.index')) },
     { i: 'fa-clock-rotate-left', cls: 'ico-primary', t: 'Riwayat', d: 'Lihat semua laporan yang pernah kamu buat dan perkembangannya.', b: 'Lihat Riwayat', href: @json(route('siswa.riwayat')) },

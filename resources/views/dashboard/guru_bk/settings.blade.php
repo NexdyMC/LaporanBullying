@@ -1,8 +1,8 @@
-@extends('layouts.staff', ['pageTitle' => 'Pengaturan', 'roleLabel' => 'Guru BK'])
+@extends('layouts.guru_bk', ['pageTitle' => 'Pengaturan', 'roleLabel' => 'Guru BK'])
 
 @section('title', 'Pengaturan | LaporBullying')
 
-@section('staff_content')
+@section('bk_content')
   <!-- [Header Card Nama Halaman — Gaya Pengaturan] -->
   <section class="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
     <div class="flex items-start gap-4">

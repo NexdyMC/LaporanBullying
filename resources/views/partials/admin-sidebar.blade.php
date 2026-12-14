@@ -16,22 +16,22 @@
     <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-f-muted">Menu Utama</p>
     <ul class="space-y-1.5">
       <li>
-        <a href="{{ route('admin.home') }}" class="flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.home') ? 'border-f-accent bg-f-accent/10 text-f-accent' : 'border-transparent text-f-muted hover:bg-f-line/40 hover:text-f-text' }}">
+        <a wire:navigate href="{{ route('admin.home') }}" class="flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.home') ? 'border-f-accent bg-f-accent/10 text-f-accent' : 'border-transparent text-f-muted hover:bg-f-line/40 hover:text-f-text' }}">
           <i class="fa-solid fa-chart-pie fa-lg w-5 text-center" aria-hidden="true"></i>Dashboard
         </a>
       </li>
       <li>
-        <a href="{{ route('admin.pengguna.index') }}" class="flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.pengguna.*') ? 'border-f-accent bg-f-accent/10 text-f-accent' : 'border-transparent text-f-muted hover:bg-f-line/40 hover:text-f-text' }}">
+        <a wire:navigate href="{{ route('admin.pengguna.index') }}" class="flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.pengguna.*') ? 'border-f-accent bg-f-accent/10 text-f-accent' : 'border-transparent text-f-muted hover:bg-f-line/40 hover:text-f-text' }}">
           <i class="fa-solid fa-users-gear fa-lg w-5 text-center" aria-hidden="true"></i>Kelola Pengguna
         </a>
       </li>
       <li>
-        <a href="{{ route('admin.kelas.index') }}" class="flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.kelas.*') ? 'border-f-accent bg-f-accent/10 text-f-accent' : 'border-transparent text-f-muted hover:bg-f-line/40 hover:text-f-text' }}">
+        <a wire:navigate href="{{ route('admin.kelas.index') }}" class="flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.kelas.*') ? 'border-f-accent bg-f-accent/10 text-f-accent' : 'border-transparent text-f-muted hover:bg-f-line/40 hover:text-f-text' }}">
           <i class="fa-solid fa-school fa-lg w-5 text-center" aria-hidden="true"></i>Kelola Kelas
         </a>
       </li>
       <li>
-        <a href="{{ route('admin.kategori.index') }}" class="flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.kategori.*') ? 'border-f-accent bg-f-accent/10 text-f-accent' : 'border-transparent text-f-muted hover:bg-f-line/40 hover:text-f-text' }}">
+        <a wire:navigate href="{{ route('admin.kategori.index') }}" class="flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm font-medium {{ request()->routeIs('admin.kategori.*') ? 'border-f-accent bg-f-accent/10 text-f-accent' : 'border-transparent text-f-muted hover:bg-f-line/40 hover:text-f-text' }}">
           <i class="fa-solid fa-tags fa-lg w-5 text-center" aria-hidden="true"></i>Kelola Kategori
         </a>
       </li>
@@ -39,7 +39,7 @@
   </nav>
 
   <div class="shrink-0 space-y-1.5 border-t border-f-line px-3 py-5">
-    <a href="{{ route('profil') }}" class="flex items-center gap-3 rounded-xl border-l-4 border-transparent px-3 py-2.5 text-sm font-medium text-f-muted hover:bg-f-line/40 hover:text-f-text"><i class="fa-solid fa-user fa-lg w-5 text-center" aria-hidden="true"></i>Profil</a>
+    <a wire:navigate href="{{ route('profil') }}" class="flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm font-medium {{ request()->routeIs('profil') ? 'border-f-accent bg-f-accent/10 text-f-accent' : 'border-transparent text-f-muted hover:bg-f-line/40 hover:text-f-text' }}" @if(request()->routeIs('profil')) aria-current="page" @endif><i class="fa-solid fa-user fa-lg w-5 text-center" aria-hidden="true"></i>Profil</a>
     <a href="{{ route('login') }}" class="flex items-center gap-3 rounded-xl border-l-4 border-transparent px-3 py-2.5 text-sm font-medium text-f-muted hover:border-[rgb(var(--bad))] hover:bg-[rgb(var(--bad)/.18)] hover:text-[rgb(var(--bad))]"><i class="fa-solid fa-right-from-bracket fa-lg w-5 text-center" aria-hidden="true"></i>Logout</a>
   </div>
 </aside>

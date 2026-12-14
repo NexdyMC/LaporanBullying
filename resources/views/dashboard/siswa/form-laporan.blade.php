@@ -21,6 +21,17 @@
       <form id="form" method="POST" action="{{ route('siswa.laporan.store') }}" enctype="multipart/form-data" novalidate class="mt-8">
         @csrf
 
+        @if ($errors->any())
+          <div class="mb-6 rounded-xl border p-4 text-sm" style="border-color: rgb(var(--bad)); color: rgb(var(--bad)); background: rgb(var(--bad) / .10);" role="alert">
+            <p class="font-semibold mb-1"><i class="fa-solid fa-circle-exclamation mr-1.5"></i>Periksa kembali data laporanmu:</p>
+            <ul class="list-disc pl-5 space-y-0.5 text-xs">
+              @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+              @endforeach
+            </ul>
+          </div>
+        @endif
+
         <!-- Langkah 1 -->
         <fieldset class="step" data-step="1">
           <legend class="sr-only">Langkah 1: peran</legend>
@@ -28,14 +39,22 @@
           <p class="mt-1 text-sm text-muted">Semua isian wajib diisi.</p>
 
           <div class="cards mt-5" role="radiogroup" aria-label="Peran" aria-describedby="peran-error">
-            <label class="card-opt"><input type="radio" name="peran" value="Korban" /><span class="card-ico"><i class="fa-solid fa-heart-crack" aria-hidden="true"></i></span><b>Korban</b><small>Aku mengalami perundungan</small></label>
-            <label class="card-opt"><input type="radio" name="peran" value="Saksi" /><span class="card-ico"><i class="fa-solid fa-eye" aria-hidden="true"></i></span><b>Saksi</b><small>Aku melihat kejadiannya</small></label>
+            <label class="card-opt"><input type="radio" name="peran" value="Korban" @checked(strtolower(old('peran', request('peran', ''))) === 'korban') /><span class="card-ico"><i class="fa-solid fa-heart-crack" aria-hidden="true"></i></span><b>Korban</b><small>Aku mengalami perundungan</small></label>
+            <label class="card-opt"><input type="radio" name="peran" value="Saksi" @checked(strtolower(old('peran', request('peran', ''))) === 'saksi') /><span class="card-ico"><i class="fa-solid fa-eye" aria-hidden="true"></i></span><b>Saksi</b><small>Aku melihat kejadiannya</small></label>
           </div>
           <p id="peran-error" class="err hidden"></p>
 
           <div id="korban-box" class="mt-5 hidden grid gap-4 sm:grid-cols-[2fr_1fr]">
             <div><label for="korban_nama" class="lbl">Nama korban</label><input id="korban_nama" name="korban_nama" type="text" class="fld" maxlength="80" autocomplete="off" aria-describedby="korban_nama-error" /><p id="korban_nama-error" class="err hidden"></p></div>
-            <div><label for="korban_kelas" class="lbl">Kelas korban</label><input id="korban_kelas" name="korban_kelas" type="text" class="fld" maxlength="20" placeholder="X RPL 1" autocomplete="off" aria-describedby="korban_kelas-error" /><p id="korban_kelas-error" class="err hidden"></p></div>
+            <div><label for="korban_kelas" class="lbl">Kelas korban</label>
+              <select id="korban_kelas" name="korban_kelas" class="fld" aria-describedby="korban_kelas-error">
+                <option value="">Pilih kelas</option>
+                @foreach ($kelasList as $kelas)
+                  <option value="{{ $kelas->nama_kelas }}" @selected(old('korban_kelas') === $kelas->nama_kelas)>{{ $kelas->nama_kelas }}</option>
+                @endforeach
+              </select>
+              <p id="korban_kelas-error" class="err hidden"></p>
+            </div>
           </div>
 
           <label class="opt-check mt-6"><input type="checkbox" name="rahasia" checked /><span>Rahasiakan identitasku dari pelaku</span></label>
@@ -74,8 +93,16 @@
 
           <div class="mt-6 space-y-4">
             <div class="grid gap-4 sm:grid-cols-[2fr_1fr]">
-              <div><label for="terlapor_nama" class="lbl">Nama terlapor</label><input id="terlapor_nama" name="terlapor_nama" type="text" class="fld" maxlength="80" autocomplete="off" aria-describedby="terlapor_nama-error" /><p id="terlapor_nama-error" class="err hidden"></p></div>
-              <div><label for="terlapor_kelas" class="lbl">Kelas terlapor</label><input id="terlapor_kelas" name="terlapor_kelas" type="text" class="fld" maxlength="20" placeholder="X TKJ 2" autocomplete="off" aria-describedby="terlapor_kelas-error" /><p id="terlapor_kelas-error" class="err hidden"></p></div>
+              <div><label for="terlapor_nama" class="lbl">Nama terlapor (orang yang membully)</label><input id="terlapor_nama" name="terlapor_nama" type="text" class="fld" maxlength="80" autocomplete="off" aria-describedby="terlapor_nama-error" /><p id="terlapor_nama-error" class="err hidden"></p></div>
+              <div><label for="terlapor_kelas" class="lbl">Kelas terlapor</label>
+                <select id="terlapor_kelas" name="terlapor_kelas" class="fld" aria-describedby="terlapor_kelas-error">
+                  <option value="">Pilih kelas</option>
+                  @foreach ($kelasList as $kelas)
+                    <option value="{{ $kelas->nama_kelas }}" @selected(old('terlapor_kelas') === $kelas->nama_kelas)>{{ $kelas->nama_kelas }}</option>
+                  @endforeach
+                </select>
+                <p id="terlapor_kelas-error" class="err hidden"></p>
+              </div>
             </div>
             <p class="text-xs text-muted">Nama dan kelas membantu Guru BK memastikan orang yang dimaksud.</p>
             <label class="opt-check"><input type="checkbox" id="tidak-tahu" name="terlapor_tidak_diketahui" /><span>Aku tidak tahu nama atau kelas terlapor</span></label>
@@ -134,17 +161,20 @@
       var step = 1, files = [], sent = false, dirty = false;
       var MAX_FILES = 5, MAX_MB = 25;
       var ALLOW_AUDIO = false;
-      var KATEGORI = [
-        ['Fisik', 'fa-hand-fist', 'Dipukul, didorong, atau disakiti'],
-        ['Verbal', 'fa-bullhorn', 'Dihina, diejek, atau diancam'],
-        ['Sosial', 'fa-user-slash', 'Dikucilkan atau digosipkan'],
-        ['Siber', 'fa-mobile-screen-button', 'Lewat chat atau media sosial'],
-        ['Pemalakan', 'fa-coins', 'Dipaksa memberi uang atau barang'],
-        ['Pelecehan', 'fa-triangle-exclamation', 'Perlakuan atau ucapan tidak pantas']
-      ];
+      var KATEGORI_META = {
+        'fisik': ['fa-hand-fist', 'Dipukul, didorong, atau disakiti'],
+        'verbal': ['fa-bullhorn', 'Dihina, diejek, atau diancam'],
+        'sosial': ['fa-user-slash', 'Dikucilkan atau digosipkan'],
+        'siber': ['fa-mobile-screen-button', 'Lewat chat atau media sosial'],
+        'pemalakan': ['fa-coins', 'Dipaksa memberi uang atau barang'],
+        'pelecehan': ['fa-triangle-exclamation', 'Perlakuan atau ucapan tidak pantas']
+      };
+      var KATEGORI_DB = @json($kategoriList->pluck('nama')->values());
 
-      $('#kategori-box').html($.map(KATEGORI, function (k) {
-        return '<label class="card-opt"><input type="radio" name="kategori" value="' + k[0] + '" /><span class="card-ico"><i class="fa-solid ' + k[1] + '" aria-hidden="true"></i></span><b>' + k[0] + '</b><small>' + k[2] + '</small></label>';
+      $('#kategori-box').html($.map(KATEGORI_DB, function (nama) {
+        var key = nama.toLowerCase().split(/[ \/ (]/)[0];
+        var meta = KATEGORI_META[key] || ['fa-tag', 'Kategori perundungan'];
+        return '<label class="card-opt"><input type="radio" name="kategori" value="' + $('<div>').text(nama).html() + '" /><span class="card-ico"><i class="fa-solid ' + meta[0] + '" aria-hidden="true"></i></span><b>' + $('<div>').text(nama).html() + '</b><small>' + meta[1] + '</small></label>';
       }).join(''));
 
       $('#bukti').attr('accept', 'image/*,video/*' + (ALLOW_AUDIO ? ',audio/*' : '') + ',.pdf,.doc,.docx');
@@ -209,6 +239,10 @@
         window.scrollTo(0, 0);
       }
       $('#form').on('submit', function (e) {
+        if (sent) {
+          e.preventDefault();
+          return;
+        }
         if (!check(step)) {
           e.preventDefault();
           return;
@@ -218,11 +252,16 @@
           return show(step + 1);
         }
         sent = true;
+        $('#next').prop('disabled', true).text('Mengirim...');
+        $('#back').prop('disabled', true);
       });
       var homeUrl = @json(route('siswa.home'));
       $('#back').on('click', function () { if (step === 1) location.href = homeUrl; else show(step - 1); });
 
       $('input[name=peran]').on('change', function () { $('#korban-box').toggleClass('hidden', this.value !== 'Saksi'); setErr('peran', ''); });
+      // Terapkan pilihan awal dari query ?peran=korban / ?peran=saksi
+      var $initPeran = $('input[name=peran]:checked');
+      if ($initPeran.length) { $('#korban-box').toggleClass('hidden', $initPeran.val() !== 'Saksi'); }
       $('#lokasi').on('change', function () { var lain = this.value === 'Lainnya'; $('#lokasi-lain-box').toggleClass('hidden', !lain); if (!lain) { $('#lokasi_lain').val(''); setErr('lokasi_lain', ''); } else $('#lokasi_lain').trigger('focus'); });
       $('#tidak-tahu').on('change', function () {
         var c = this.checked;
@@ -243,6 +282,11 @@
             '<button type="button" class="rm grid h-8 w-8 place-items-center rounded-md text-muted hover:text-text" data-i="' + i + '" aria-label="Hapus ' + nm + '"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></li>';
         }).join(''));
       }
+      function syncFileInput() {
+        var dt = new DataTransfer();
+        $.each(files, function (_, f) { dt.items.add(f); });
+        document.getElementById('bukti').files = dt.files;
+      }
       function addFiles(list) {
         var msgs = [];
         $.each(list, function (_, f) {
@@ -251,12 +295,13 @@
           else if (files.length >= MAX_FILES) msgs.push('Maksimal ' + MAX_FILES + ' file.');
           else files.push(f);
         });
+        syncFileInput();
         renderFiles(); dirty = true;
         setErr('bukti', msgs.length ? msgs.join(' ') : '');
         if (!msgs.length) $('#dz').removeClass('is-invalid');
       }
-      $('#bukti').on('change', function () { addFiles(this.files); this.value = ''; });
-      $('#file-list').on('click', '.rm', function () { files.splice(+$(this).data('i'), 1); renderFiles(); });
+      $('#bukti').on('change', function () { addFiles(this.files); });
+      $('#file-list').on('click', '.rm', function () { files.splice(+$(this).data('i'), 1); syncFileInput(); renderFiles(); });
       $('#dz').on('dragover dragenter', function (e) { e.preventDefault(); $(this).addClass('drag'); })
               .on('dragleave drop', function (e) { e.preventDefault(); $(this).removeClass('drag'); })
               .on('drop', function (e) { addFiles(e.originalEvent.dataTransfer.files); });

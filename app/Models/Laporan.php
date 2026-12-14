@@ -6,9 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Laporan extends Model
 {
+    protected static function booted(): void
+    {
+        static::deleting(function (Laporan $laporan): void {
+            foreach ($laporan->bukti()->get() as $bukti) {
+                if ($bukti->file_path && Storage::disk('public')->exists($bukti->file_path)) {
+                    Storage::disk('public')->delete($bukti->file_path);
+                }
+            }
+        });
+    }
     protected $table = 'laporan';
 
     protected $fillable = [

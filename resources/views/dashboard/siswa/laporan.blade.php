@@ -24,7 +24,6 @@
           <div class="flex items-start gap-4">
             <div class="w-11 h-11 rounded-xl bg-soft text-primary flex items-center justify-center shrink-0"><i class="fa-solid fa-user-shield"></i></div>
             <div class="space-y-1">
-              <span class="text-xs font-semibold uppercase tracking-wider text-primary">Pilihan 1</span>
               <h2 class="font-head text-base font-bold">Lapor sebagai Korban</h2>
               <p class="text-xs text-muted">Saya mengalami tindakan perundungan secara langsung dan membutuhkan bantuan.</p>
               <span class="inline-block pt-2 text-xs font-semibold text-primary">Mulai sebagai Korban →</span>
@@ -36,7 +35,6 @@
           <div class="flex items-start gap-4">
             <div class="w-11 h-11 rounded-xl bg-soft text-primary flex items-center justify-center shrink-0"><i class="fa-solid fa-eye"></i></div>
             <div class="space-y-1">
-              <span class="text-xs font-semibold uppercase tracking-wider text-primary">Pilihan 2</span>
               <h2 class="font-head text-base font-bold">Lapor sebagai Saksi</h2>
               <p class="text-xs text-muted">Saya melihat teman mengalami perundungan. Identitas pelapor dapat dirahasiakan.</p>
               <span class="inline-block pt-2 text-xs font-semibold text-primary">Mulai sebagai Saksi →</span>
@@ -47,8 +45,8 @@
 
       <div class="bg-surface border border-line rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div>
-          <strong class="block text-ink">Persiapan Sebelum Melapor:</strong>
-          <span class="text-muted">1. Siapkan minimal 1 bukti (foto/video/chat) • 2. Catat tanggal, lokasi &amp; kelas pelaku • 3. Identitas dijaga aman oleh Guru BK.</span>
+          <h2 class="font-head text-base font-bold">Persiapan Sebelum Lapor:</h2>
+          <span class="text-muted">1. Siapkan minimal 1 bukti (foto/video/chat), 2. Catat tanggal lokasi &amp; kelas pelaku, 3. Identitas dijaga aman oleh Guru BK.</span>
         </div>
         <a href="{{ route('siswa.darurat') }}" class="px-3.5 py-2 border border-line hover:border-primary rounded-xl font-semibold shrink-0 text-center">Darurat SOS</a>
       </div>
@@ -65,18 +63,27 @@
       </div>
 
       <div class="space-y-3">
-        <div class="bg-surface border border-line rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2 text-xs">
-              <span class="font-bold">#LPR-003</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-soft text-primary font-semibold">Diproses</span>
-              <span class="text-muted">• 28 Nov 2026</span>
+        @forelse ($laporanAktif as $item)
+          <div class="bg-surface border border-line rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-bold">#LB-{{ $item->created_at?->format('Y') }}-{{ str_pad((string) $item->id, 3, '0', STR_PAD_LEFT) }}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-soft text-primary font-semibold">{{ ucfirst($item->status) }}</span>
+                <span class="text-muted">• {{ $item->tanggal_kejadian?->translatedFormat('d M Y') ?? $item->created_at?->translatedFormat('d M Y') }}</span>
+              </div>
+              <h3 class="font-head font-bold text-sm">{{ $item->lokasi_kejadian }} — {{ $item->kategori->pluck('nama')->implode(', ') ?: 'Umum' }}</h3>
+              <p class="text-xs text-muted">
+                Terlapor: {{ $item->terlapor->isNotEmpty() ? $item->terlapor->map(fn ($t) => $t->name.($t->kelas ? " ({$t->kelas->nama_kelas})" : ''))->implode(', ') : 'Tidak diketahui' }}
+                • Peran: {{ ucfirst($item->peran_pelapor) }}
+              </p>
             </div>
-            <h3 class="font-head font-bold text-sm">Kantin Sekolah — Verbal, Pemalakan</h3>
-            <p class="text-xs text-muted">Terlapor: Dimas Saputra (XI RPL 1) • Peran: Korban</p>
+            <a href="{{ route('siswa.riwayat') }}" class="px-4 py-2 text-xs font-semibold border border-line hover:border-primary rounded-xl text-center shrink-0">Lihat Detail →</a>
           </div>
-          <a href="{{ route('siswa.riwayat') }}" class="px-4 py-2 text-xs font-semibold border border-line hover:border-primary rounded-xl text-center shrink-0">Lihat Detail →</a>
-        </div>
+        @empty
+          <div class="bg-surface border border-dashed border-line rounded-2xl p-6 text-center text-xs text-muted">
+            Belum ada laporan aktif saat ini.
+          </div>
+        @endforelse
       </div>
     </section>
 

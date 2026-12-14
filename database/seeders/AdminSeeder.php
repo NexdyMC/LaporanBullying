@@ -14,7 +14,7 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'admin@safevoice.sch.id'],
+            ['email' => 'admin@gmail.com'],
             [
                 'name' => 'febri',
                 'no_telepon' => '082125689760',

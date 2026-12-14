@@ -1,8 +1,8 @@
-@extends('layouts.staff', ['pageTitle' => 'Export Data', 'roleLabel' => 'Guru BK'])
+@extends('layouts.guru_bk', ['pageTitle' => 'Export Data', 'roleLabel' => 'Guru BK'])
 
 @section('title', 'Export Data | LaporBullying')
 
-@section('staff_content')
+@section('bk_content')
   <!-- [Header Card Nama Halaman] -->
   <section class="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
     <div class="flex items-start gap-4">
@@ -46,10 +46,6 @@
           </select>
         </div>
       </div>
-
-      <button type="button" class="btn-export btn bg-primary text-on w-full" data-fmt="PDF">
-        <i class="fa-solid fa-download" aria-hidden="true"></i>Unduh Rekap PDF
-      </button>
     </div>
 
     <div class="card p-6 space-y-4">
@@ -78,10 +74,6 @@
           </select>
         </div>
       </div>
-
-      <button type="button" class="btn-export btn btn-line w-full" data-fmt="Excel (.xlsx)">
-        <i class="fa-solid fa-table" aria-hidden="true"></i>Unduh Data Excel
-      </button>
     </div>
   </section>
 

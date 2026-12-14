@@ -14,13 +14,18 @@
         <i class="fa-solid fa-circle-check mr-2" aria-hidden="true"></i>{{ session('success') }}
       </div>
     @endif
+    @if (session('error'))
+      <div class="rounded-xl border p-4 text-sm font-medium" style="border-color: rgb(var(--bad)); color: rgb(var(--bad)); background: rgb(var(--bad) / .10);">
+        <i class="fa-solid fa-circle-exclamation mr-2" aria-hidden="true"></i>{{ session('error') }}
+      </div>
+    @endif
 
     <section class="flex flex-wrap items-end justify-between gap-4" aria-labelledby="judul">
       <div>
         <h1 id="judul" class="font-heading text-3xl font-bold tracking-tight"><i class="fa-solid fa-clock-rotate-left mr-2 text-primary" aria-hidden="true"></i>Riwayat Laporan</h1>
         <p class="mt-1.5 text-sm text-muted sm:text-base">Ikuti perjalanan setiap laporanmu, dari dikirim sampai selesai.</p>
       </div>
-      <a href="{{ route('siswa.laporan.index') }}" class="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 font-heading text-sm font-semibold text-on transition hover:brightness-110"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Buat Laporan</a>
+      <a href="{{ route('siswa.laporan.create') }}" class="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 font-heading text-sm font-semibold text-on transition hover:brightness-110"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Buat Laporan</a>
     </section>
 
     <section class="space-y-3" aria-label="Saring laporan">
@@ -28,7 +33,7 @@
       <div class="relative">
         <label for="f-q" class="sr-only">Cari laporan</label>
         <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-3.5 text-sm text-muted" aria-hidden="true"></i>
-        <input id="f-q" type="search" placeholder="Cari kode, nama, atau kategori" class="fld pl-9" autocomplete="off" />
+        <input id="f-q" type="search" placeholder="Cari kode, nama, atau kategori" class="fld !pl-9" autocomplete="off" />
       </div>
     </section>
 
@@ -49,6 +54,60 @@
     </div>
   </div>
 </div>
+<div id="del-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="del-title">
+  <div class="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 text-center">
+    <span class="ico-bad mx-auto grid h-14 w-14 place-items-center rounded-full text-2xl"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></span>
+    <h2 id="del-title" class="mt-4 font-heading text-lg font-semibold">Hapus laporan?</h2>
+    <p class="mt-2 text-sm leading-relaxed text-muted">Laporan <strong id="del-code" class="text-text"></strong> beserta lampiran buktinya akan dihapus permanen dan tidak dapat dikembalikan.</p>
+    <div class="mt-6 grid grid-cols-2 gap-3">
+      <button id="del-cancel" type="button" class="h-11 rounded-lg border border-line font-heading text-sm font-semibold transition hover:bg-soft">Batal</button>
+      <button id="del-confirm" type="button" class="btn-bad h-11 rounded-lg font-heading text-sm font-semibold transition hover:brightness-110">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<div id="edit-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+  <div class="w-full max-w-lg rounded-2xl border border-line bg-surface p-6">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <h2 id="edit-title" class="font-heading text-lg font-semibold">Edit Laporan</h2>
+        <p class="text-xs text-muted">Kode: <span id="edit-code" class="font-semibold text-text"></span></p>
+      </div>
+      <button id="edit-close" type="button" class="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition hover:bg-soft hover:text-text" aria-label="Tutup form edit"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+
+    <form id="edit-form" class="mt-4 space-y-4">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label for="edit-tgl" class="mb-1 block text-xs font-semibold text-muted">Tanggal Kejadian</label>
+          <input id="edit-tgl" type="date" class="fld" required />
+        </div>
+        <div>
+          <label for="edit-lokasi" class="mb-1 block text-xs font-semibold text-muted">Lokasi Kejadian</label>
+          <input id="edit-lokasi" type="text" class="fld" maxlength="255" placeholder="Contoh: Kantin sekolah" required />
+        </div>
+      </div>
+
+      <div>
+        <span class="mb-1.5 block text-xs font-semibold text-muted">Kategori Perundungan</span>
+        <div id="edit-kat-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div>
+        <label for="edit-kron" class="mb-1 block text-xs font-semibold text-muted">Kronologi Kejadian</label>
+        <textarea id="edit-kron" rows="4" minlength="10" class="fld resize-y" placeholder="Ceritakan kejadiannya..." required></textarea>
+      </div>
+
+      <p id="edit-err" class="hidden rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-xs text-bad"></p>
+
+      <div class="flex items-center justify-end gap-2.5 pt-1">
+        <button id="edit-cancel" type="button" class="h-10 rounded-lg border border-line px-4 font-heading text-sm font-semibold transition hover:bg-soft">Batal</button>
+        <button id="edit-save" type="submit" class="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 font-heading text-sm font-semibold text-on transition hover:brightness-110"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 z-[80] hidden max-w-[90vw] -translate-x-1/2 rounded-xl border border-line bg-surface px-4 py-3 text-sm shadow-xl"></div>
 @endsection
 
@@ -63,39 +122,24 @@ $(function () {
   function fmtS(d) { return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
   function hm(d) { return pad(d.getHours()) + '.' + pad(d.getMinutes()); }
 
-  var USER = { name: @json(auth()->user()->name ?? 'Febri Pratama') };
-  var STATUS = { diterima: ['Diterima', 'fa-inbox'], ditinjau: ['Ditinjau', 'fa-magnifying-glass'], diproses: ['Diproses', 'fa-gears'], selesai: ['Selesai', 'fa-circle-check'], ditolak: ['Ditolak', 'fa-ban'] };
+  var USER = { name: @json(auth()->user()->name ?? 'Siswa') };
+  var CSRF = @json(csrf_token());
+  var KATEGORI = @json($kategoriList);
+  var STATUS = { diterima: ['Diterima', 'fa-inbox'], ditinjau: ['Ditinjau', 'fa-magnifying-glass'], diverifikasi: ['Diverifikasi', 'fa-magnifying-glass'], diproses: ['Diproses', 'fa-gears'], selesai: ['Selesai', 'fa-circle-check'], ditolak: ['Ditolak', 'fa-ban'] };
   var PROC = $.extend({}, STATUS, { dinilai: ['Dinilai', 'fa-shield-heart'], reopen: ['Dibuka kembali', 'fa-rotate-left'], tunggu: ['Menunggu kamu', 'fa-hourglass-half'] });
   var BUKTI_I = { foto: 'fa-image', video: 'fa-video', audio: 'fa-music', dok: 'fa-file-lines' };
   var WHO_C = { 'Siswa': 'text-primary', 'Guru BK': 'text-[rgb(var(--info))]', 'Sistem': 'text-muted' };
-  function E(d, t, step, who, msg, show) { return { t: at(d, t), step: step, who: who, msg: msg, show: show !== false }; }
-  var reports = [
-    { id: 'LB-2026-014', date: ago(1), lokasi: 'Ruang kelas', kat: 'Verbal', peran: 'Korban', korban: USER.name, terlapor: 'R.A. (X TKJ 2)', status: 'diproses', tindak: ['Konseling'],
-      kron: 'Beberapa kali diejek di depan teman sekelas saat jam istirahat.', bukti: [['foto', 'tangkapan-layar.jpg'], ['video', 'rekaman-1.mp4']],
-      log: [E(1, '08:10', 'diterima', 'Siswa', 'Laporan dibuat dan diterima sistem.'), E(1, '09:00', 'ditinjau', 'Wali Kelas', 'Catatan observasi ditambahkan.', false), E(1, '10:30', 'ditinjau', 'Guru BK', 'Bukti ditinjau dan dinyatakan valid.'), E(0, '10:05', 'diproses', 'Guru BK', 'Status diubah menjadi Diproses.')] },
-    { id: 'LB-2026-002', date: ago(0), lokasi: 'Kelas', kat: 'Verbal', peran: 'Korban', korban: USER.name, terlapor: 'Y.K. (X RPL 3)', status: 'diterima', tindak: [],
-      kron: 'Dihina dengan kata-kata kasar.', bukti: [['video', 'rekaman-2.mp4']],
-      log: [E(0, '06:55', 'diterima', 'Siswa', 'Laporan dibuat dan diterima sistem.')] },
-    { id: 'LB-2026-003', date: ago(3), lokasi: 'Gerbang sekolah', kat: 'Pemalakan', peran: 'Saksi', korban: 'M.R. (X TKJ 1)', terlapor: 'T.S. (XI RPL 2)', status: 'ditinjau', tindak: [],
-      kron: 'Melihat teman diminta uang secara paksa.', bukti: [['video', 'video-gerbang.mp4']],
-      log: [E(3, '15:30', 'diterima', 'Siswa', 'Laporan dibuat dan diterima sistem.'), E(2, '08:20', 'ditinjau', 'Guru BK', 'Laporan sedang ditinjau.')] },
-    { id: 'LB-2026-011', date: ago(7), lokasi: 'Grup chat kelas', kat: 'Siber', peran: 'Saksi', korban: 'D.S. (X RPL 2)', terlapor: 'G.P. (X RPL 3)', status: 'selesai', evaluated: false, tindak: ['Mediasi', 'Pembinaan'],
-      kron: 'Melihat teman diejek dan disebarkan fotonya di grup chat.', bukti: [['foto', 'screenshot-grup.png']],
-      log: [E(7, '13:20', 'diterima', 'Siswa', 'Laporan dibuat dan diterima sistem.'), E(6, '08:00', 'ditinjau', 'Guru BK', 'Laporan ditinjau.'), E(5, '09:15', 'diproses', 'Guru BK', 'Status diubah menjadi Diproses.'), E(2, '14:00', 'selesai', 'Guru BK', 'Kasus dinyatakan selesai.')] },
-    { id: 'LB-2026-007', date: ago(19), lokasi: 'Lapangan', kat: 'Fisik', peran: 'Korban', korban: USER.name, terlapor: 'Tidak diketahui', status: 'ditolak', tindak: [],
-      alasan: 'Bukti belum cukup menunjukkan kejadian. Kamu bisa membuat laporan baru dengan bukti tambahan.',
-      kron: 'Didorong saat berbaris.', bukti: [['dok', 'catatan.pdf']],
-      log: [E(19, '07:40', 'diterima', 'Siswa', 'Laporan dibuat dan diterima sistem.'), E(18, '10:00', 'ditolak', 'Guru BK', 'Laporan ditolak.')] },
-    { id: 'LB-2026-005', date: ago(30), lokasi: 'Kantin', kat: 'Sosial', peran: 'Korban', korban: USER.name, terlapor: 'A.F. (X RPL 1)', status: 'selesai', evaluated: true, tindak: ['Panggilan orang tua'],
-      kron: 'Dikucilkan dan tidak diajak dalam kelompok.', bukti: [['foto', 'bukti.jpg']],
-      log: [E(30, '12:10', 'diterima', 'Siswa', 'Laporan dibuat dan diterima sistem.'), E(28, '09:00', 'diproses', 'Guru BK', 'Status diubah menjadi Diproses.'), E(20, '11:00', 'selesai', 'Guru BK', 'Kasus dinyatakan selesai.'), E(19, '08:30', 'dinilai', 'Siswa', 'Dinilai sudah aman. Kasus diarsipkan.')] },
-    { id: 'LB-2025-041', date: ago(45), lokasi: 'Media sosial', kat: 'Siber', peran: 'Korban', korban: USER.name, terlapor: 'Akun anonim', status: 'selesai', evaluated: true, tindak: ['Pembinaan'],
-      kron: 'Menerima pesan ancaman dari akun tanpa nama.', bukti: [['foto', 'pesan.png']],
-      log: [E(45, '19:00', 'diterima', 'Siswa', 'Laporan dibuat dan diterima sistem.'), E(40, '10:00', 'diproses', 'Guru BK', 'Status diubah menjadi Diproses.'), E(36, '13:00', 'selesai', 'Guru BK', 'Kasus dinyatakan selesai.'), E(35, '08:00', 'dinilai', 'Siswa', 'Dinilai sudah aman. Kasus diarsipkan.')] },
-    { id: 'LB-2025-036', date: ago(60), lokasi: 'Ruang kelas', kat: 'Fisik', peran: 'Saksi', korban: 'B.N. (X RPL 2)', terlapor: 'H.D. (X RPL 2)', status: 'ditolak', tindak: [], alasan: 'Laporan sama dengan kasus yang sudah ditangani sebelumnya.',
-      kron: 'Melihat temannya dipukul.', bukti: [['foto', 'foto.jpg']],
-      log: [E(60, '10:10', 'diterima', 'Siswa', 'Laporan dibuat dan diterima sistem.'), E(58, '09:00', 'ditolak', 'Guru BK', 'Laporan ditolak.')] }
-  ];
+
+  var reports = $.map(@json($reports), function (r) {
+    r.date = r.date ? new Date(r.date) : new Date();
+    if (r.status === 'diverifikasi') r.status = 'ditinjau';
+    r.log = $.map(r.log || [], function (l) {
+      l.t = l.t ? new Date(l.t) : new Date();
+      if (l.step === 'diverifikasi') l.step = 'ditinjau';
+      return l;
+    });
+    return r;
+  });
 
   $('#user-name').text(USER.name);
   $('#user-ini').text($.map(USER.name.split(' ').slice(0, 2), function (w) { return w.charAt(0); }).join(''));
@@ -122,10 +166,16 @@ $(function () {
 
   function rowHtml(row, last) {
     var p = PROC[row.step], own = row.who === 'Siswa';
+    var metaRow = (row.t || row.bubbleActions)
+      ? '<div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">' +
+        '<span class="text-[11px] text-muted">' + (row.t ? hm(row.t) : '') + '</span>' +
+        (row.bubbleActions || '') +
+        '</div>'
+      : '';
     var bubble = '<div class="rounded-2xl rounded-tl-sm border p-3.5 ' + (own ? 'border-primary/30 bg-primary/10' : 'border-line bg-soft/50') + '">' +
       '<p class="text-xs font-semibold ' + (WHO_C[row.who] || 'text-muted') + '">' + esc(row.who) + '</p>' +
       '<p class="mt-1 text-sm leading-relaxed">' + esc(row.msg) + '</p>' + (row.extra || '') +
-      '<p class="mt-1.5 text-right text-[11px] text-muted">' + (row.t ? hm(row.t) : '') + '</p></div>' + (row.actions || '');
+      metaRow + '</div>' + (row.actions || '');
     return '<li class="grid grid-cols-[2.25rem_1fr] gap-x-3 md:grid-cols-[7.5rem_2.25rem_1fr]">' +
       '<div class="hidden pt-1.5 text-right md:block"><p class="text-xs font-semibold s-' + row.step + '" style="color:rgb(var(--c))">' + p[0] + '</p><p class="text-[11px] text-muted">' + (row.t ? fmtS(row.t) : '') + '</p></div>' +
       '<div class="relative flex justify-center">' + (last ? '' : '<span class="absolute bottom-0 top-9 w-px bg-line" aria-hidden="true"></span>') +
@@ -138,14 +188,24 @@ $(function () {
     var logs = $.grep(r.log, function (l) { return l.show; }).sort(function (a, b) { return a.t - b.t; });
     var rows = $.map(logs, function (l, i) {
       var extra = '';
-      if (l.step === 'diterima' && i === 0) extra = '<p class="mt-2 text-sm leading-relaxed text-muted">' + esc(r.kron) + '</p><ul class="mt-2 flex flex-wrap gap-1.5">' + $.map(r.bukti, function (b) { return '<li class="rounded-lg bg-bg/60 px-2.5 py-1 text-xs"><i class="fa-solid ' + BUKTI_I[b[0]] + ' mr-1.5 text-primary" aria-hidden="true"></i>' + esc(b[1]) + '</li>'; }).join('') + '</ul>';
+      if (l.step === 'diterima' && i === 0) extra = '<p class="mt-2 text-sm leading-relaxed text-muted">' + esc(r.kron) + '</p><ul class="mt-2 flex flex-wrap gap-1.5">' + $.map(r.bukti, function (b) { return '<li class="inline-flex max-w-full items-center rounded-lg bg-bg/60 px-2.5 py-1 text-xs" title="' + esc(b[1]) + '"><i class="fa-solid ' + BUKTI_I[b[0]] + ' mr-1.5 shrink-0 text-primary" aria-hidden="true"></i><span class="max-w-[200px] truncate">' + esc(b[1]) + '</span></li>'; }).join('') + '</ul>';
       if (l.step === 'diproses' && r.tindak.length) extra = '<ul class="mt-2 flex flex-wrap gap-1.5" aria-label="Tindak lanjut">' + $.map(r.tindak, chip).join('') + '</ul>';
       if (l.step === 'ditolak' && r.alasan) extra = '<div class="box-bad mt-2 rounded-lg p-2.5 text-sm"><span class="font-semibold">Alasan:</span> ' + esc(r.alasan) + '</div>';
-      return { step: l.step, who: l.who, msg: l.msg, t: l.t, extra: extra };
+      var bubbleActions = '';
+      if (i === 0 && r.can_modify) {
+        bubbleActions = '<div class="flex items-center gap-1.5">' +
+          '<button type="button" class="btn-edit inline-flex h-7 items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-2.5 text-[11px] font-semibold text-primary transition hover:border-primary hover:bg-soft" data-id="' + r.id + '"><i class="fa-solid fa-pen" aria-hidden="true"></i>Edit</button>' +
+          '<button type="button" class="btn-del inline-flex h-7 items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-2.5 text-[11px] font-semibold text-muted transition hover:border-bad/50 hover:bg-bad/10 hover:text-bad" data-id="' + r.id + '"><i class="fa-solid fa-trash-can" aria-hidden="true"></i>Hapus</button>' +
+          '</div>';
+      }
+      return { step: l.step, who: l.who, msg: l.msg, t: l.t, extra: extra, bubbleActions: bubbleActions };
     });
     if (r.status === 'selesai' && !r.evaluated) rows.push({ step: 'tunggu', who: 'Sistem', msg: 'Kasus ini sudah selesai. Apakah kamu sekarang merasa aman?',
       actions: '<div class="mt-2 flex flex-wrap gap-2" data-id="' + r.id + '"><button type="button" class="eval h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-on" data-ok="1">Ya, sudah aman</button><button type="button" class="eval h-9 rounded-lg border border-line px-4 text-sm font-semibold hover:bg-soft" data-ok="0">Belum aman / terulang</button></div>' });
     var foot = '';
+    if (r.status === 'diterima') {
+      foot = '<button type="button" class="btn-del-lap inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-sm font-semibold transition hover:opacity-90" data-db-id="' + r.db_id + '" data-id="' + esc(r.id) + '" style="border-color:rgb(var(--bad)/.5);color:rgb(var(--bad));background:rgb(var(--bad)/.10)"><i class="fa-solid fa-trash" aria-hidden="true"></i>Hapus Laporan</button>';
+    }
     if (r.status === 'selesai' && r.evaluated) foot = '<button type="button" class="eval inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold hover:bg-soft" data-id="' + r.id + '" data-ok="0"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Perundungan terulang? Buka kembali kasus</button>';
     if (r.status === 'ditolak') foot = '<a href="' + laporanUrl + '" class="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-on"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Buat laporan baru</a>';
 
@@ -184,19 +244,184 @@ $(function () {
   $('#tree').on('click', '#more', function () { S.shown += 5; renderTree(); });
   $('#tree').on('click', '#reset', function () { S = { status: 'semua', q: '', shown: 5 }; $('#f-q').val(''); refresh(); });
 
+  $('#tree').on('click', '.btn-del-lap', function () {
+    var dbId = $(this).data('db-id');
+    var kode = $(this).data('id');
+    if (!confirm('Hapus laporan ' + kode + ' beserta seluruh file buktinya?')) return;
+
+    $.ajax({
+      url: '/siswa/riwayat/' + dbId,
+      method: 'DELETE',
+      data: { _token: @json(csrf_token()) }
+    }).done(function (res) {
+      reports = $.grep(reports, function (r) { return r.db_id !== dbId; });
+      refresh();
+      toast((res && res.message) || 'Laporan berhasil dihapus.');
+    }).fail(function (xhr) {
+      var msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghapus laporan.';
+      toast(msg);
+    });
+  });
+
   $('#tree').on('click', '.eval', function () {
     var id = $(this).data('id') || $(this).closest('[data-id]').data('id'), r = find(id), ok = $(this).data('ok') === 1, now = new Date();
-    if (ok) { r.evaluated = true; r.log.push({ t: now, step: 'dinilai', who: 'Siswa', msg: 'Dinilai sudah aman. Kasus diarsipkan.', show: true }); }
-    else {
-      r.status = 'diproses'; r.evaluated = false; OPEN[id] = true;
-      r.log.push({ t: now, step: 'reopen', who: 'Siswa', msg: 'Kasus dibuka kembali (Reopen).', show: true }, { t: new Date(now.getTime() + 1000), step: 'diproses', who: 'Sistem', msg: 'Diteruskan ke Guru BK untuk ditindaklanjuti.', show: true });
-    }
-    refresh();
-    toast(ok ? 'Terima kasih. Kasus diarsipkan.' : 'Kasus dibuka kembali dan dikirim ke Guru BK.');
+    if (!r) return;
+
+    $.post('/siswa/riwayat/' + r.db_id + '/evaluasi', {
+      _token: @json(csrf_token()),
+      aman: ok ? 1 : 0
+    }).done(function () {
+      if (ok) {
+        r.evaluated = true;
+        r.log.push({ t: now, step: 'dinilai', who: 'Siswa', msg: 'Dinilai sudah aman. Kasus diarsipkan.', show: true });
+      } else {
+        r.status = 'diproses';
+        r.evaluated = false;
+        OPEN[id] = true;
+        r.log.push(
+          { t: now, step: 'reopen', who: 'Siswa', msg: 'Kasus dibuka kembali (Reopen).', show: true },
+          { t: new Date(now.getTime() + 1000), step: 'diproses', who: 'Sistem', msg: 'Diteruskan ke Guru BK untuk ditindaklanjuti.', show: true }
+        );
+      }
+      refresh();
+      toast(ok ? 'Terima kasih. Kasus diarsipkan.' : 'Kasus dibuka kembali dan dikirim ke Guru BK.');
+    }).fail(function () {
+      toast('Gagal menyimpan evaluasi. Silakan coba lagi.');
+    });
   });
 
   var tt;
   function toast(msg) { $('#toast').text(msg).removeClass('hidden'); clearTimeout(tt); tt = setTimeout(function () { $('#toast').addClass('hidden'); }, 4000); }
+
+  var delTarget = null;
+  function openDel(r) {
+    delTarget = r;
+    $('#del-code').text(r.id);
+    $('#app').attr('inert', '');
+    $('#del-modal').removeClass('hidden').addClass('flex');
+    $('#del-cancel').trigger('focus');
+  }
+  function closeDel() {
+    delTarget = null;
+    $('#del-modal').addClass('hidden').removeClass('flex');
+    $('#app').removeAttr('inert');
+  }
+  $('#tree').on('click', '.btn-del', function () {
+    var r = find($(this).data('id'));
+    if (r) openDel(r);
+  });
+  $('#del-cancel').on('click', closeDel);
+  $('#del-modal').on('click', function (e) { if (e.target === this) closeDel(); });
+  $('#del-confirm').on('click', function () {
+    if (!delTarget) return;
+    var r = delTarget, $btn = $(this).prop('disabled', true).text('Menghapus...');
+    $.ajax({
+      url: '/siswa/riwayat/' + r.db_id,
+      type: 'DELETE',
+      data: { _token: CSRF }
+    }).done(function (res) {
+      reports = $.grep(reports, function (item) { return item.db_id !== r.db_id; });
+      delete OPEN[r.id];
+      closeDel();
+      refresh();
+      toast(res.message || 'Laporan berhasil dihapus.');
+    }).fail(function (xhr) {
+      var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal menghapus laporan.';
+      closeDel();
+      toast(msg);
+    }).always(function () {
+      $btn.prop('disabled', false).text('Ya, Hapus');
+    });
+  });
+
+  var editTarget = null;
+  function renderEditKategori(selectedIds) {
+    var sel = $.map(selectedIds || [], function (id) { return Number(id); });
+    $('#edit-kat-list').html($.map(KATEGORI, function (k) {
+      var on = sel.indexOf(Number(k.id)) > -1;
+      return '<label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ' +
+        (on ? 'border-primary bg-primary text-on' : 'border-line bg-bg hover:border-primary') + '">' +
+        '<input type="checkbox" name="kategori_ids[]" value="' + k.id + '" class="sr-only edit-kat-cb"' + (on ? ' checked' : '') + ' />' +
+        '<span>' + esc(k.nama) + '</span></label>';
+    }).join(''));
+  }
+  function openEdit(r) {
+    editTarget = r;
+    $('#edit-code').text(r.id);
+    $('#edit-tgl').val(r.date_iso || '');
+    $('#edit-lokasi').val(r.lokasi || '');
+    $('#edit-kron').val(r.kron || '');
+    $('#edit-err').addClass('hidden').text('');
+    renderEditKategori(r.kategori_ids || []);
+    $('#app').attr('inert', '');
+    $('#edit-modal').removeClass('hidden').addClass('flex');
+    $('#edit-lokasi').trigger('focus');
+  }
+  function closeEdit() {
+    editTarget = null;
+    $('#edit-modal').addClass('hidden').removeClass('flex');
+    $('#app').removeAttr('inert');
+  }
+  $('#tree').on('click', '.btn-edit', function () {
+    var r = find($(this).data('id'));
+    if (r) openEdit(r);
+  });
+  $('#edit-kat-list').on('change', '.edit-kat-cb', function () {
+    var $lbl = $(this).closest('label');
+    if (this.checked) {
+      $lbl.removeClass('border-line bg-bg hover:border-primary').addClass('border-primary bg-primary text-on');
+    } else {
+      $lbl.removeClass('border-primary bg-primary text-on').addClass('border-line bg-bg hover:border-primary');
+    }
+  });
+  $('#edit-close, #edit-cancel').on('click', closeEdit);
+  $('#edit-modal').on('click', function (e) { if (e.target === this) closeEdit(); });
+  $('#edit-form').on('submit', function (e) {
+    e.preventDefault();
+    if (!editTarget) return;
+    var r = editTarget;
+    var katIds = $('.edit-kat-cb:checked').map(function () { return Number(this.value); }).get();
+    if (!katIds.length) {
+      $('#edit-err').text('Pilih minimal satu kategori perundungan.').removeClass('hidden');
+      return;
+    }
+    var $btn = $('#edit-save').prop('disabled', true);
+    $('#edit-err').addClass('hidden').text('');
+    $.ajax({
+      url: '/siswa/riwayat/' + r.db_id,
+      type: 'PUT',
+      data: {
+        _token: CSRF,
+        tanggal_kejadian: $('#edit-tgl').val(),
+        lokasi_kejadian: $.trim($('#edit-lokasi').val()),
+        deskripsi: $.trim($('#edit-kron').val()),
+        kategori_ids: katIds
+      }
+    }).done(function (res) {
+      if (res.laporan) {
+        r.lokasi = res.laporan.lokasi;
+        r.date = res.laporan.date ? new Date(res.laporan.date) : r.date;
+        r.date_iso = res.laporan.date_iso;
+        r.kron = res.laporan.kron;
+        r.kat = res.laporan.kat;
+        r.kategori_ids = res.laporan.kategori_ids;
+      }
+      OPEN[r.id] = true;
+      closeEdit();
+      refresh();
+      toast(res.message || 'Laporan berhasil diperbarui.');
+    }).fail(function (xhr) {
+      var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal menyimpan perubahan.';
+      if (xhr.responseJSON && xhr.responseJSON.errors) {
+        var firstKey = Object.keys(xhr.responseJSON.errors)[0];
+        if (firstKey) msg = xhr.responseJSON.errors[firstKey][0];
+      }
+      $('#edit-err').text(msg).removeClass('hidden');
+    }).always(function () {
+      $btn.prop('disabled', false);
+    });
+  });
+
   var $opener = null;
   function openSos(el) { $opener = el; $('#app').attr('inert', ''); $('#sos-modal').removeClass('hidden').addClass('flex'); $('#sos-cancel').trigger('focus'); }
   function closeSos() { $('#sos-modal').addClass('hidden').removeClass('flex'); $('#app').removeAttr('inert'); if ($opener) $opener.trigger('focus'); }
@@ -204,7 +429,14 @@ $(function () {
   $('#sos-cancel').on('click', closeSos);
   $('#sos-modal').on('click', function (e) { if (e.target === this) closeSos(); });
   $('#sos-send').on('click', function () { closeSos(); toast('Sinyal SOS terkirim ke Guru BK piket (demo).'); });
-  $(document).on('keydown', function (e) { if (e.key === 'Escape') { if (!$('#sos-modal').hasClass('hidden')) closeSos(); $('#user-menu').addClass('hidden'); } });
+  $(document).on('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!$('#sos-modal').hasClass('hidden')) closeSos();
+      if (!$('#del-modal').hasClass('hidden')) closeDel();
+      if (!$('#edit-modal').hasClass('hidden')) closeEdit();
+      $('#user-menu').addClass('hidden');
+    }
+  });
 });
 </script>
 @endpush

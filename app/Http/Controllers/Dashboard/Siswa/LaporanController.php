@@ -15,15 +15,29 @@ use Illuminate\View\View;
 
 class LaporanController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('dashboard.siswa.laporan');
+        $user = $request->user();
+
+        $laporanAktif = Laporan::with(['korban.kelas', 'terlapor.kelas', 'kategori'])
+            ->where(function ($q) use ($user): void {
+                $q->where('pelapor_id', $user->id)
+                    ->orWhere('korban_id', $user->id);
+            })
+            ->whereIn('status', ['diterima', 'diverifikasi', 'diproses'])
+            ->latest()
+            ->get();
+
+        return view('dashboard.siswa.laporan', [
+            'laporanAktif' => $laporanAktif,
+        ]);
     }
 
     public function create(): View
     {
         return view('dashboard.siswa.form-laporan', [
             'kategoriList' => Kategori::orderBy('nama')->get(),
+            'kelasList' => DB::table('kelas')->orderBy('nama_kelas')->get(),
         ]);
     }
 
@@ -43,6 +57,24 @@ class LaporanController extends Controller
             'bukti' => ['required', 'array', 'min:1', 'max:5'],
             'bukti.*' => ['file', 'max:25600', 'mimes:jpg,jpeg,png,webp,mp4,mov,avi,pdf,doc,docx'],
         ]);
+
+        $lokasiFinal = $validated['lokasi'] === 'Lainnya'
+            ? ($validated['lokasi_lain'] ?: 'Lainnya')
+            : $validated['lokasi'];
+
+        $user = $request->user();
+        $duplikat = Laporan::where('korban_id', $user->id)
+            ->where('tanggal_kejadian', $validated['tanggal'])
+            ->where('lokasi_kejadian', $lokasiFinal)
+            ->where('deskripsi', $validated['kronologi'])
+            ->where('created_at', '>=', now()->subMinutes(2))
+            ->exists();
+
+        if ($duplikat) {
+            return redirect()
+                ->route('siswa.riwayat')
+                ->with('success', 'Laporan yang sama baru saja terkirim (duplikat dicegah).');
+        }
 
         $laporan = DB::transaction(function () use ($request, $validated): Laporan {
             $user = $request->user();
@@ -100,7 +132,7 @@ class LaporanController extends Controller
                 'laporan_id' => $laporan->id,
                 'user_id' => $user->id,
                 'tahap' => 'diterima',
-                'catatan' => 'Laporan dibuat dan diterima sistem.',
+                'catatan' => 'Laporan dikirim oleh siswa dan diterima sistem.',
             ]);
 
             return $laporan;

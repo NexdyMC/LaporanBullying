@@ -18,5 +18,13 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->grou
     Route::post('/laporan', [LaporanController::class, 'store'])->name('laporan.store');
 
     Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat');
+    Route::get('/riwayat/sync', [RiwayatController::class, 'sync'])->name('riwayat.sync');
+    Route::put('/riwayat/{laporan}', [RiwayatController::class, 'update'])->name('riwayat.update');
+    Route::delete('/riwayat/{laporan}', [RiwayatController::class, 'destroy'])->name('riwayat.destroy');
+    Route::post('/riwayat/{laporan}/evaluasi', [RiwayatController::class, 'evaluasi'])->name('riwayat.evaluasi');
+    Route::delete('/riwayat/{laporan}', [RiwayatController::class, 'destroy'])->name('riwayat.destroy');
     Route::get('/darurat', [DaruratController::class, 'index'])->name('darurat');
+    Route::post('/darurat', [DaruratController::class, 'store'])->name('darurat.store');
+    Route::post('/darurat/{sosAlert}/lokasi', [DaruratController::class, 'updateLokasi'])->name('darurat.lokasi');
+    Route::post('/darurat/{sosAlert}/selesai', [DaruratController::class, 'selesai'])->name('darurat.selesai');
 });
